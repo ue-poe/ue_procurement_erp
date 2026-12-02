@@ -4708,6 +4708,7 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
 
 
 
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;"><input id="mirF_material" placeholder="Search Material…" autocomplete="off" style="flex:1 1 260px;max-width:420px;" oninput="puMatSearch('mir')"><span id="mirF_materialN" class="muted" style="font-size:11px;font-weight:600;"></span></div>   <!-- v219.5 -->
       <div class="table-wrap">
         <table>
           <thead>
@@ -4814,9 +4815,10 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
           <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:5px;"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:#f1f5f9;color:#334155;white-space:nowrap;min-width:170px;text-align:center;flex-shrink:0;">Open · No QC</span><span style="font-size:11px;color:var(--text-muted);line-height:1.4;">Filter shortcut: Open RFQs with no quote comparison yet</span></div>
         </div>
       </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;"><input id="rfqF_material" placeholder="Search Material…" autocomplete="off" style="flex:1 1 260px;max-width:420px;" oninput="puMatSearch('rfq')"><span id="rfqF_materialN" class="muted" style="font-size:11px;font-weight:600;"></span></div>   <!-- v219.5 -->
       <div class="table-wrap">
         <table>
-          <thead><tr><th>RFQ Number</th><th>Date</th><th>MIR Ref</th><th>Description</th><th>Due By</th><th>Status</th><th>Actions</th></tr><tr style="background:var(--input-bg);"><td style="padding:4px 6px;"><input id="rfqF_number" placeholder="Filter&#8230;" oninput="renderRFQList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><div style="display:flex;gap:4px;align-items:center;"><input type="date" id="rfqF_dateFrom" oninput="renderRFQList()" style="flex:1;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><span style="font-size:10px;color:var(--text-muted);">&#8594;</span><input type="date" id="rfqF_dateTo" oninput="renderRFQList()" style="flex:1;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></div></td><td style="padding:4px 6px;"><input id="rfqF_mir" placeholder="Filter&#8230;" oninput="renderRFQList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><input id="rfqF_desc" placeholder="Filter&#8230;" oninput="renderRFQList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"></td><td style="padding:4px 6px;"><select id="rfqF_status" onchange="renderRFQList()" style="width:100%;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><option value="">All</option><option value="__open_noqc__">Open · No QC</option><option>Open</option><option>Quotes Received</option><option>Comparison Ready</option><option>Approved</option><option>PO Raised</option><option>Cancelled</option></select></td><td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('rfqF_number','rfqF_mir','rfqF_desc','rfqF_dateFrom','rfqF_dateTo','rfqF_status','renderRFQList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td></tr></thead>
+          <thead><tr><th>RFQ Number</th><th>Date</th><th>MIR Ref</th><th>Description</th><th>Due By</th><th>Status</th><th>Actions</th></tr><tr style="background:var(--input-bg);"><td style="padding:4px 6px;"><input id="rfqF_number" placeholder="Filter&#8230;" oninput="renderRFQList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><div style="display:flex;gap:4px;align-items:center;"><input type="date" id="rfqF_dateFrom" oninput="renderRFQList()" style="flex:1;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><span style="font-size:10px;color:var(--text-muted);">&#8594;</span><input type="date" id="rfqF_dateTo" oninput="renderRFQList()" style="flex:1;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></div></td><td style="padding:4px 6px;"><input id="rfqF_mir" placeholder="Filter&#8230;" oninput="renderRFQList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><input id="rfqF_desc" placeholder="Filter&#8230;" oninput="renderRFQList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"></td><td style="padding:4px 6px;"><select id="rfqF_status" onchange="renderRFQList()" style="width:100%;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><option value="">All</option><option value="__open_noqc__">Open · No QC</option><option>Open</option><option>Quotes Received</option><option>Comparison Ready</option><option>Approved</option><option>PO Raised</option><option>Cancelled</option></select></td><td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('rfqF_material','rfqF_number','rfqF_mir','rfqF_desc','rfqF_dateFrom','rfqF_dateTo','rfqF_status','renderRFQList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td></tr></thead>
           <tbody id="rfq_listBody"><tr><td colspan="7" class="center muted">Loading…</td></tr></tbody>
         </table>
       </div>
@@ -4849,9 +4851,10 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
           <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:5px;"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:#fee2e2;color:#991b1b;white-space:nowrap;min-width:170px;text-align:center;flex-shrink:0;">Rejected</span><span style="font-size:11px;color:var(--text-muted);line-height:1.4;">Rejected by approver</span></div>
         </div>
       </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;"><input id="qcF_material" placeholder="Search Material…" autocomplete="off" style="flex:1 1 260px;max-width:420px;" oninput="puMatSearch('qc')"><span id="qcF_materialN" class="muted" style="font-size:11px;font-weight:600;"></span></div>   <!-- v219.5 -->
       <div class="table-wrap">
         <table>
-          <thead><tr><th>QC Number</th><th>Date</th><th>Source</th><th>Recommended Vendor</th><th>Prepared By</th><th>Status</th><th>Actions</th></tr><tr style="background:var(--input-bg);"><td style="padding:4px 6px;"><input id="qcF_number" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><div style="display:flex;gap:4px;align-items:center;"><input type="date" id="qcF_dateFrom" oninput="renderQCList()" style="flex:1;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><span style="font-size:10px;color:var(--text-muted);">&#8594;</span><input type="date" id="qcF_dateTo" oninput="renderQCList()" style="flex:1;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></div></td><td style="padding:4px 6px;"><input id="qcF_rfq" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><input id="qcF_vendor" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><input id="qcF_by" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><select id="qcF_status" onchange="renderQCList()" style="width:100%;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><option value="">All</option><option>Saved</option><option>Pending Approval</option><option>Approved</option><option>Rejected</option><option>PO Raised</option></select></td><td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('qcF_number','qcF_rfq','qcF_vendor','qcF_by','qcF_dateFrom','qcF_dateTo','qcF_status','renderQCList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td></tr></thead>
+          <thead><tr><th>QC Number</th><th>Date</th><th>Source</th><th>Recommended Vendor</th><th>Prepared By</th><th>Status</th><th>Actions</th></tr><tr style="background:var(--input-bg);"><td style="padding:4px 6px;"><input id="qcF_number" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><div style="display:flex;gap:4px;align-items:center;"><input type="date" id="qcF_dateFrom" oninput="renderQCList()" style="flex:1;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><span style="font-size:10px;color:var(--text-muted);">&#8594;</span><input type="date" id="qcF_dateTo" oninput="renderQCList()" style="flex:1;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></div></td><td style="padding:4px 6px;"><input id="qcF_rfq" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><input id="qcF_vendor" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><input id="qcF_by" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><select id="qcF_status" onchange="renderQCList()" style="width:100%;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><option value="">All</option><option>Saved</option><option>Pending Approval</option><option>Approved</option><option>Rejected</option><option>PO Raised</option></select></td><td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('qcF_material','qcF_number','qcF_rfq','qcF_vendor','qcF_by','qcF_dateFrom','qcF_dateTo','qcF_status','renderQCList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td></tr></thead>
           <tbody id="qc_listBody"><tr><td colspan="7" class="center muted">Loading…</td></tr></tbody>
         </table>
       </div>
@@ -5019,6 +5022,7 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
           <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:5px;"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:#f0fdfa;color:#0f766e;white-space:nowrap;min-width:170px;text-align:center;flex-shrink:0;">Fully Billed</span><span style="font-size:11px;color:var(--text-muted);line-height:1.4;">Billed 100 % (or more) of the order value</span></div>
         </div>
       </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;"><input id="poF_material" placeholder="Search Material…" autocomplete="off" style="flex:1 1 260px;max-width:420px;" oninput="puMatSearch('po')"><span id="poF_materialN" class="muted" style="font-size:11px;font-weight:600;"></span></div>   <!-- v219.5 -->
       <div class="table-wrap">
         <table>
           <thead>
@@ -5035,7 +5039,7 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
               <td style="padding:4px 6px;"><input id="poF_mirref" placeholder="Filter&#8230;" oninput="renderPOList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td>
               <td style="padding:4px 6px;"></td>
               <td style="padding:4px 6px;"><select id="poF_status" onchange="renderPOList()" style="width:100%;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><option value="">All</option><option>Pending Approval</option><option>Open</option><option>Partial Receipt</option><option>Fully Received</option><option>Closed</option><option>Rejected</option><option value="Rejected - Correction">Needs Correction</option><option>Cancelled</option><option>Short-Closed</option><optgroup label="Amendment"><option value="amd:*">Any Amendment</option><option value="amd:Amendment Requested">Amendment Requested</option><option value="amd:Under Amendment">Under Amendment</option><option value="amd:Amendment Pending Approval">Amendment Pending Approval</option><option value="amd:Amendment - Correction">Amendment - Correction</option></optgroup><optgroup label="Progress" data-op="PO"></optgroup></select></td>
-              <td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('poF_number','poF_vendor','poF_qcref','poF_mirref','poF_dateFrom','poF_dateTo','poF_status','renderPOList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td>
+              <td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('poF_material','poF_number','poF_vendor','poF_qcref','poF_mirref','poF_dateFrom','poF_dateTo','poF_status','renderPOList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td>
             </tr>
           </thead>
           <tbody id="po_listBody"><tr><td colspan="9" class="center muted">Loading…</td></tr></tbody>
@@ -5209,6 +5213,7 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
         </select>
         <button class="btn btn-ghost btn-sm" onclick="downloadGRNList()" title="Download filtered GRNs + all line items as CSV">&#128229; Download CSV</button>
       </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;"><input id="grnF_material" placeholder="Search Material…" autocomplete="off" style="flex:1 1 260px;max-width:420px;" oninput="puMatSearch('grn')"><span id="grnF_materialN" class="muted" style="font-size:11px;font-weight:600;"></span></div>   <!-- v219.5 -->
       <div class="table-wrap">
         <table>
           <thead>
@@ -5225,7 +5230,7 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
               <td style="padding:4px 6px;"><input id="grnF_challan" placeholder="Filter&#8230;" oninput="renderGRNList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td>
               <td style="padding:4px 6px;"></td><td style="padding:4px 6px;"></td>
               <td style="padding:4px 6px;"><select id="grnF_status" onchange="renderGRNList()" style="width:100%;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><option value="">All</option><option>Pending Verification</option><option>Verified</option><option value="__tobill__">To Bill (Verified + Partially Billed)</option><option>Partially Billed</option><option>Billed</option><option>Rejected</option><option value="Rejected - Correction">Needs Correction</option></select></td>
-              <td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('grnF_number','grnF_vendor','grnF_po','grnF_challan','grnF_dateFrom','grnF_dateTo','grnF_status','renderGRNList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td>
+              <td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('grnF_material','grnF_number','grnF_vendor','grnF_po','grnF_challan','grnF_dateFrom','grnF_dateTo','grnF_status','renderGRNList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td>
             </tr>
           </thead>
           <tbody id="grn_listBody"><tr><td colspan="9" class="center muted">Loading…</td></tr></tbody>
@@ -5486,6 +5491,7 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
           <option value="cash">Direct Purchase only</option>
         </select>
       </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;"><input id="pobF_material" placeholder="Search Material…" autocomplete="off" style="flex:1 1 260px;max-width:420px;" oninput="puMatSearch('pob')"><span id="pobF_materialN" class="muted" style="font-size:11px;font-weight:600;"></span></div>   <!-- v219.5 -->
       <div class="table-wrap">
         <table class="pob-fixed">
           <colgroup>
@@ -5506,7 +5512,7 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
               <td style="padding:4px 6px;"><input id="pobF_vendor" placeholder="Filter&#8230;" oninput="renderPOBList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td>
               <td style="padding:4px 6px;"></td><td style="padding:4px 6px;"></td><td style="padding:4px 6px;"></td><td style="padding:4px 6px;"></td><td style="padding:4px 6px;"></td>
               <td style="padding:4px 6px;"><select id="pobF_status" onchange="renderPOBList()" style="width:100%;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><option value="">All</option><option>Pending Approval</option><option>Unpaid</option><option>Partial</option><option>Paid</option><option>Rejected</option></select></td>
-              <td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('pobF_number','pobF_vendor','pobF_po','pobF_dateFrom','pobF_dateTo','pobF_status','renderPOBList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td>
+              <td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('pobF_material','pobF_number','pobF_vendor','pobF_po','pobF_dateFrom','pobF_dateTo','pobF_status','renderPOBList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td>
             </tr>
           </thead>
           <tbody id="pob_listBody"><tr><td colspan="11" class="center muted">Loading…</td></tr></tbody>
@@ -5606,6 +5612,7 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
           <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:5px;"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:#f1f5f9;color:#334155;white-space:nowrap;min-width:170px;text-align:center;flex-shrink:0;">Pending Override</span><span style="font-size:11px;color:var(--text-muted);line-height:1.4;">Filter shortcut: Pending Approval issues that exceed the estimate — the MIS approver decides with a mandatory comment</span></div>
         </div>
       </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;"><input id="misF_material" placeholder="Search Material…" autocomplete="off" style="flex:1 1 260px;max-width:420px;" oninput="puMatSearch('mis')"><span id="misF_materialN" class="muted" style="font-size:11px;font-weight:600;"></span></div>   <!-- v219.5 -->
       <div class="table-wrap">
         <table>
           <thead>
@@ -5621,7 +5628,7 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
               <td style="padding:4px 6px;"><input id="misF_issuedBy" placeholder="Filter&#8230;" oninput="renderMISList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td>
               <td style="padding:4px 6px;"></td>
               <td style="padding:4px 6px;"><select id="misF_status" onchange="renderMISList()" style="width:100%;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><option value="">All</option><option>Pending Approval</option><option value="__override__">Pending Override</option><option value="Rejected - Correction">Needs Correction</option><option>Approved</option><option>Rejected</option><option>Audit Entry</option></select></td>
-              <td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('misF_number','misF_issuedTo','misF_issuedBy','misF_dateFrom','misF_dateTo','misF_status','renderMISList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td>
+              <td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('misF_material','misF_number','misF_issuedTo','misF_issuedBy','misF_dateFrom','misF_dateTo','misF_status','renderMISList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td>
             </tr>
           </thead>
           <tbody id="mis_listBody"><tr><td colspan="7" class="center muted">Loading…</td></tr></tbody>
@@ -24503,6 +24510,7 @@ async function _draftRestoreWOC(pl) {
 // ============================================================
 
 async function loadMIRList() {
+  _puMatStale('mir');   // v219.5
   _renderDraftsPanel('MIR');
   if (window._USE_MIR_LIST_RPC) return _loadMIRListRPC();
   // v74: fetch mir_items + po_links + po_orders status in one shot.
@@ -24714,6 +24722,44 @@ function clearColFilters() {
   if (typeof window[renderFn] === 'function') window[renderFn]();
 }
 
+// v219.5 · material search on the Purchase document lists (MIR, RFQ, QC, PO, GRN, POB, MIS).
+// One index per list: document number → its material names. Loaded on first use, refreshed when the list reloads.
+const _PU_MAT={mir:{t:'pu_mir_items',k:'mir_number',r:'renderMIRList'},rfq:{t:'pu_rfq_items',k:'rfq_number',r:'renderRFQList'},qc:{t:'pu_quote_items',k:'qc_number',r:'renderQCList'},po:{t:'pu_po_items',k:'po_number',r:'renderPOList'},grn:{t:'pu_grn_items',k:'grn_number',r:'renderGRNList'},pob:{t:'pu_po_bill_items',k:'bill_number',r:'renderPOBList'},mis:{t:'pu_mis_items',k:'mis_number',r:'renderMISList'}};
+const _puMatIdx={}; let _puMatT=null;
+function _puMatStale(tab){ const x=_puMatIdx[tab]; if(x) x.at=0; }
+function _puMatFresh(tab){ const x=_puMatIdx[tab]; return !!(x&&x.map&&Date.now()-x.at<300000); }
+function _puMatLoad(tab){
+  const c=_PU_MAT[tab]; let x=_puMatIdx[tab]||(_puMatIdx[tab]={at:0});
+  if(_puMatFresh(tab)) return Promise.resolve(x.map);
+  if(x.loading) return x.loading;
+  x.loading=(async()=>{
+    try{ const rows=await _fetchAllRows(c.t,c.k+',material_name'); const sets={};
+      rows.forEach(r=>{ const d=r[c.k]; if(!d||!r.material_name) return; (sets[d]=sets[d]||new Set()).add(r.material_name); });
+      const map={}; Object.keys(sets).forEach(d=>{ map[d]=[...sets[d]].join(' | ').toLowerCase(); });
+      x.map=map; x.at=Date.now(); x.failAt=0; return map;
+    }catch(e){ x.failAt=Date.now(); console.warn('material index',tab,e); toast('Material Search Could Not Load: '+(e.message||e),'error',6000); return x.map||null; }
+    finally{ x.loading=null; }
+  })();
+  return x.loading;
+}
+function puMatSearch(tab){
+  clearTimeout(_puMatT);
+  _puMatT=setTimeout(async()=>{ const c=_PU_MAT[tab]; if(!c) return;
+    if(gv(tab+'F_material').trim()&&!_puMatFresh(tab)){ const n=document.getElementById(tab+'F_materialN'); if(n) n.textContent='Loading Materials…'; await _puMatLoad(tab); }
+    if(typeof window[c.r]==='function') window[c.r]();
+  },250);
+}
+function _puMatFilter(tab,rows){
+  const q=gv(tab+'F_material').trim(), n=document.getElementById(tab+'F_materialN'), c=_PU_MAT[tab], x=_puMatIdx[tab];
+  if(!q||!c){ if(n) n.textContent=''; return rows; }
+  if(!_puMatFresh(tab)&&!(x&&x.loading)&&!(x&&x.failAt&&Date.now()-x.failAt<30000)) _puMatLoad(tab).then(m=>{ if(m&&gv(tab+'F_material').trim()&&typeof window[c.r]==='function') window[c.r](); });
+  if(!x||!x.map){ if(n) n.textContent='Loading Materials…'; return rows; }
+  const tokens=_fuzzyTokens(q.toLowerCase());
+  const out=(rows||[]).filter(r=>{ const t=x.map[r[c.k]]; return !!t&&_fuzzyMatch(t,tokens); });
+  if(n) n.textContent=out.length+' Of '+(rows||[]).length+' Documents';
+  return out;
+}
+
 function gv(id) { const e = document.getElementById(id); return e ? (e.value || '') : ''; }
 function gvl(id) { return gv(id).toLowerCase(); }
 
@@ -24737,7 +24783,7 @@ function toggleMIRLegend() {
 }
 
 function clearMIRColFilters() {
-  ['mirF_number','mirF_purpose','mirF_po','mirF_raisedBy','mirF_dateFrom','mirF_dateTo'].forEach(id => {
+  ['mirF_material','mirF_number','mirF_purpose','mirF_po','mirF_raisedBy','mirF_dateFrom','mirF_dateTo'].forEach(id => {
     const el = document.getElementById(id); if (el) el.value = '';
   });
   const sel = document.getElementById('mirF_status'); if (sel) sel.value = '';
@@ -24753,6 +24799,7 @@ function renderMIRList() {
   const fDateFrom = gv('mirF_dateFrom');
   const fDateTo   = gv('mirF_dateTo');
   let rows = puState.mirList;
+  rows=_puMatFilter('mir',rows);   // v219.5 material search
   if (fNum)     rows = rows.filter(m => (m.mir_number||'').toLowerCase().includes(fNum));
   if (fPurp)    rows = rows.filter(m => (m.purpose||'').toLowerCase().includes(fPurp));
   if (fPO)      rows = rows.filter(m => {
@@ -26460,6 +26507,7 @@ async function _refreshAllMIRItems(mirNum) {
 let _rfqItemC = 0;
 
 async function loadRFQList() {
+  _puMatStale('rfq');   // v219.5
   const [{data:rfqs},{data:qcs},{data:rQuotes},{data:rQItems}] = await Promise.all([
     sb.from('pu_rfq').select('*').order('created_at',{ascending:false}),
     sb.from('pu_quote_comparison').select('qc_number,rfq_number,status').order('created_at',{ascending:false}),
@@ -26483,6 +26531,7 @@ async function loadRFQList() {
 function _rfqFiltered(){   // v189
   const fN=gvl('rfqF_number'),fM=gvl('rfqF_mir'),fD=gvl('rfqF_desc'),fS=gv('rfqF_status');
   let rows=puState.rfqList||[];
+  rows=_puMatFilter('rfq',rows);   // v219.5 material search
   if(fN) rows=rows.filter(r=>(r.rfq_number||'').toLowerCase().includes(fN));
   if(fM) rows=rows.filter(r=>(r.mir_number||'').toLowerCase().includes(fM));
   if(fD) rows=rows.filter(r=>(r.description||'').toLowerCase().includes(fD));
@@ -28196,6 +28245,7 @@ function qcdRcPdf(){
 // ═══ end v219 · M113 ══════════════════════════════════════════════════════════════════════════════
 
 async function loadQCList() {
+  _puMatStale('qc');   // v219.5
   const {data}=await sb.from('pu_quote_comparison').select('*').order('created_at',{ascending:false});
   puState.qcList=data||[];
   // Keep rfqWithQC in sync — exclude Rejected QCs so their RFQs remain open for a new QC.
@@ -28209,6 +28259,7 @@ async function loadQCList() {
 function renderQCList() {
   const perms=mergedPerms();
   let rows = puState.qcList || [];
+  rows=_puMatFilter('qc',rows);   // v219.5 material search
   { const fN=gvl('qcF_number'),fR=gvl('qcF_rfq'),fV=gvl('qcF_vendor'),fB=gvl('qcF_by'),fS=gv('qcF_status');   // v189
     if(fN) rows=rows.filter(q=>(q.qc_number||'').toLowerCase().includes(fN));
     if(fR) rows=rows.filter(q=>(q.rfq_number||'').toLowerCase().includes(fR));
@@ -28706,6 +28757,7 @@ async function confirmApproveQC(qcNum) {
 let _poItemCount=0, _poVendorLocked=false, _gstMode='overall';
 
 async function loadPOList() {
+  _puMatStale('po');   // v219.5
   _renderDraftsPanel('PO');
   const {data}=await sb.from('pu_po_orders').select('*').order('created_at',{ascending:false});
   puState.poList=data||[];
@@ -28717,6 +28769,7 @@ function renderPOList() {
   const fNum=gvl('poF_number'), fVen=gvl('poF_vendor'), fQC=gvl('poF_qcref'), fMIR=gvl('poF_mirref');
   const fSt=gv('poF_status'), fFrom=gv('poF_dateFrom'), fTo=gv('poF_dateTo');
   let rows=puState.poList;
+  rows=_puMatFilter('po',rows);   // v219.5 material search
   if(fNum)  rows=rows.filter(p=>(p.po_number||'').toLowerCase().includes(fNum));
   if(fVen)  rows=rows.filter(p=>(p.vendor_name||'').toLowerCase().includes(fVen));
   if(fQC)   rows=rows.filter(p=>(p.qc_number||'').toLowerCase().includes(fQC));
@@ -32939,6 +32992,7 @@ async function confirmShortClosePO(poNum) {
 // GRN — GOODS RECEIPT NOTE
 // ============================================================
 async function loadGRNList() {
+  _puMatStale('grn');   // v219.5
   // Reset to list-only view (Refresh should always return user to the list)
   const grnF = document.getElementById('grnForm');         if (grnF)  grnF.style.display  = 'none';
   const cGrnF= document.getElementById('cashGrnForm');     if (cGrnF) cGrnF.style.display = 'none';
@@ -32954,6 +33008,7 @@ function renderGRNList() {
   const fSt=gv('grnF_status'), fFrom=gv('grnF_dateFrom'), fTo=gv('grnF_dateTo');
   const src=gv('grnSourceFilter');
   let rows=puState.grnList;
+  rows=_puMatFilter('grn',rows);   // v219.5 material search
   if(fNum)  rows=rows.filter(g=>(g.grn_number||'').toLowerCase().includes(fNum));
   if(fVen)  rows=rows.filter(g=>(g.vendor_name||'').toLowerCase().includes(fVen));
   if(fPO)   rows=rows.filter(g=>(g.po_number||'').toLowerCase().includes(fPO));
@@ -34728,6 +34783,7 @@ async function newCashPOBFromGRN(grnNum, vendorName) {
 }
 
 async function loadPOBList() {
+  _puMatStale('pob');   // v219.5
   // Reset to list-only view (Refresh should always return user to the list)
   const pobF = document.getElementById('pobForm');       if (pobF)  pobF.style.display  = 'none';
   const cpobF= document.getElementById('cashPobForm');   if (cpobF) cpobF.style.display = 'none';
@@ -34768,6 +34824,7 @@ function renderPOBList() {
   const fSt=gv('pobF_status'), fFrom=gv('pobF_dateFrom'), fTo=gv('pobF_dateTo');
   const src=gv('pobSourceFilter');
   let rows=puState.pobList;
+  rows=_puMatFilter('pob',rows);   // v219.5 material search
   if(fNum)  rows=rows.filter(b=>(b.bill_number||'').toLowerCase().includes(fNum));
   if(fVen)  rows=rows.filter(b=>(b.vendor_name||'').toLowerCase().includes(fVen));
   if(fPO)   rows=rows.filter(b=>(b.po_number||'').toLowerCase().includes(fPO));
@@ -35772,6 +35829,7 @@ let _cpobSelectedGRNs = [], _cpobLineItems = [], _cpobExtraCount = 0;
 let _misItemC=0;
 
 async function loadMISList() {
+  _puMatStale('mis');   // v219.5
   const {data:mis} = await sb.from('pu_mis').select('*').order('created_at',{ascending:false}).limit(10000);
   puState.misList = mis||[];
   renderMISList();
@@ -35782,6 +35840,7 @@ function renderMISList() {
   const fNum=gvl('misF_number'), fTo2=gvl('misF_issuedTo'), fBy=gvl('misF_issuedBy');
   const fSt=gv('misF_status'), fFrom=gv('misF_dateFrom'), fToD=gv('misF_dateTo');
   let rows=puState.misList;
+  rows=_puMatFilter('mis',rows);   // v219.5 material search
   if(fNum)  rows=rows.filter(m=>(m.mis_number||'').toLowerCase().includes(fNum));
   if(fTo2)  rows=rows.filter(m=>(m.issued_to||'').toLowerCase().includes(fTo2));
   if(fBy)   rows=rows.filter(m=>(m.issued_by||'').toLowerCase().includes(fBy));

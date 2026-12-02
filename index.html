@@ -4591,7 +4591,8 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
 <div class="module" id="mod-purchase">
   <div class="sub-tabs">
     <div class="sub-tab active" data-putab="mir"    onclick="switchPUTab('mir')">Material Indent (MIR)</div>
-    <div class="sub-tab"        data-putab="rfq"    onclick="switchPUTab('rfq')">RFQ &amp; Quotes</div>
+    <div class="sub-tab"        data-putab="rfq"    onclick="switchPUTab('rfq')">RFQ</div>
+    <div class="sub-tab"        data-putab="qc"     onclick="switchPUTab('qc')">Quote Comparison</div>
     <div class="sub-tab"        data-putab="po"     onclick="switchPUTab('po')">Purchase Orders</div>
     <div class="sub-tab"        data-putab="grn"    onclick="switchPUTab('grn')">GRN</div>
     <div class="sub-tab"        data-putab="pob"    onclick="switchPUTab('pob')">GRN Billing (POB)</div>
@@ -4820,6 +4821,10 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
         </table>
       </div>
     </div>
+  </div>
+
+  <!-- ── QUOTE COMPARISON (v219.2: own screen, split out of RFQ) ── -->
+  <div id="puTab-qc" style="display:none;">
     <!-- QC List -->
     <!-- v219 · M113: direct comparison / scan review / rate check work area -->
     <div id="qcdCard" class="card" style="display:none;margin-top:12px;"></div>
@@ -21377,7 +21382,7 @@ function renderPrintPRR(d) {
 // ============================================================
 // PURCHASE MODULE — TAB NAVIGATION
 // ============================================================
-const PU_TABS = ['mir','rfq','po','grn','pob','mis','stock','openstock'];
+const PU_TABS = ['mir','rfq','qc','po','grn','pob','mis','stock','openstock'];   // v219.2: qc is its own screen
 
 function switchPUTab(tab) {
   PU_TABS.forEach(t => {
@@ -21388,6 +21393,7 @@ function switchPUTab(tab) {
   });
   if (tab === 'mir')   { loadMIRList(); }
   if (tab === 'rfq')   { Promise.all([loadRFQList(), loadQCList()]); }
+  if (tab === 'qc')    { loadQCList(); }   // v219.2
   if (tab === 'po')    loadPOList();
   if (tab === 'grn')   loadGRNList();
   if (tab === 'pob')   loadPOBList();
@@ -26767,7 +26773,7 @@ async function viewRFQQuote(quoteId, rfqNum) {
         <span style="color:var(--muted);font-weight:600;">Specs:</span> ${esc(q.tech_specs)}</div>` : ''}
     </div>` : ''}
     <div class="table-wrap">
-      <table>
+      <table id="rqViewTable">
         <thead><tr>
           <th>#</th><th>Material</th><th class="center">UOM</th>
           <th class="num">Qty</th><th class="num">Rate (₹)</th>
@@ -26780,7 +26786,7 @@ async function viewRFQQuote(quoteId, rfqNum) {
         </tr></tfoot>
       </table>
     </div>
-    <div class="actions-row"><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>
+    <div class="actions-row"><button class="btn btn-ghost" onclick="qcdTableDownload('rqViewTable','Quote_${esc(rfqNum)}')">Download</button><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>
   `);
 }
 
@@ -27678,7 +27684,7 @@ function qcdRenderScan(keep){
   const fld=(label,inner)=>'<div class="field"><label>'+label+'</label>'+inner+'</div>';
   _qcdShow('<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;">'
     +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdSrBack()">Back</button><h3 style="margin:0;border:0;padding:0;">Scan Review</h3><span class="muted" style="font-size:11px;">'+esc(s.filename||'')+(s.pages?' · '+s.pages+' Page'+(s.pages>1?'s':''):'')+'</span></div>'
-    +'<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdScanStart(\''+(inCmp?'cmp':'check')+'\','+(_qcd.targetVi==null?'null':_qcd.targetVi)+')">Re-Scan</button><button class="btn btn-ghost btn-sm" onclick="qcdRateCheck()">Rate Check</button><button class="btn btn-primary btn-sm" onclick="qcdUseInCmp()">'+(inCmp?'Add To Comparison':'Use In Cost Comparison')+'</button></div></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdScanStart(\''+(inCmp?'cmp':'check')+'\','+(_qcd.targetVi==null?'null':_qcd.targetVi)+')">Re-Scan</button><button class="btn btn-ghost btn-sm" onclick="qcdQuoteDownload()">Download</button><button class="btn btn-ghost btn-sm" onclick="qcdRateCheck()">Rate Check</button><button class="btn btn-primary btn-sm" onclick="qcdUseInCmp()">'+(inCmp?'Add To Comparison':'Use In Cost Comparison')+'</button></div></div>'
     +'<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;margin-bottom:12px;">'
     +fld('Vendor',vendorCell)+fld('Vendor GSTIN','<div style="font-weight:600;">'+esc(s.vendor_gstin||'—')+'</div>')
     +fld('Quote Ref','<input id="qcdSrRef" value="'+esc(s.quote_ref||'')+'">')+fld('Quote Date','<input type="date" id="qcdSrDate" value="'+esc(s.quote_date||'')+'">')
@@ -27775,7 +27781,7 @@ async function qcdRateCheck(){
   _qcd.rcFilter='all'; _qcd.rc=_qcdRcBuild(s); const rc=_qcd.rc;
   _qcdShow('<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;">'
     +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdRcBack()">Back</button><h3 style="margin:0;border:0;padding:0;">Rate Check</h3><span style="font-weight:600;">'+esc(s.vendor_name||'')+(s.quote_ref?' · '+esc(s.quote_ref):'')+(s.quote_date?' · '+fmtDate(s.quote_date):'')+'</span></div>'
-    +'<div style="display:flex;gap:8px;flex-wrap:wrap;">'+(s.id?'<span class="muted" style="align-self:center;font-size:11px;font-weight:600;">Saved</span>':'<button class="btn btn-ghost btn-sm" id="qcdRcSaveBtn" onclick="guardedSave(()=>qcdSaveRateCheck(), this)">Save Rate Check</button>')
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdRcDownload()">Download</button>'+(s.id?'<span class="muted" style="align-self:center;font-size:11px;font-weight:600;">Saved</span>':'<button class="btn btn-ghost btn-sm" id="qcdRcSaveBtn" onclick="guardedSave(()=>qcdSaveRateCheck(), this)">Save Rate Check</button>')
     +'<button class="btn btn-primary btn-sm" onclick="qcdUseInCmp()">'+(_qcd.target==='cmp'?'Add To Comparison':'Create Cost Comparison')+'</button></div></div>'
     +'<div id="qcdRcHead">'+_qcdRcHead(rc)+'</div>'
     +'<div class="table-wrap"><table><thead><tr><th>Sl</th><th>Material</th><th class="c">UOM</th><th class="num">Quote Qty</th><th class="num">Low</th><th class="num">High</th><th class="num">Last</th><th>Last PO</th><th class="num">Latest Quote</th><th class="num">Vs Last</th><th>Position</th><th class="num">Impact (₹)</th></tr></thead><tbody id="qcdRcBody">'+_qcdRcRows(rc)+'</tbody></table></div>');
@@ -27892,7 +27898,7 @@ function qcdRenderCmp(keep){
   const foot=(label,pre,bold)=>'<tr style="background:var(--input-bg);'+(bold?'font-weight:700;':'')+'"><td></td><td>'+label+'</td><td></td><td></td><td></td>'+c.vendors.map((v,vi)=>'<td></td><td class="num" id="'+pre+vi+'">'+_qcdF2(pre==='qcdTB_'?k.tot[vi].basic:pre==='qcdTG_'?k.tot[vi].gst:k.tot[vi].basic+k.tot[vi].gst)+'</td>').join('')+'<td></td><td></td></tr>';
   _qcdShow('<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;">'
     +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdClose()">Back</button><h3 style="margin:0;border:0;padding:0;">Cost Comparison</h3>'+_qcdPill('Direct — No RFQ','#132b54','#fff')+(c.qc?'<span class="mono">'+esc(c.qc)+'</span><span class="status saved">Saved</span>':'')+'</div>'
-    +'<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="guardedSave(()=>qcdCmpSave(false), this)">Save</button><button class="btn btn-primary btn-sm" onclick="guardedSave(()=>qcdCmpSave(true), this)">Submit For Approval</button></div></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdCmpDownload()">Download</button><button class="btn btn-ghost btn-sm" onclick="guardedSave(()=>qcdCmpSave(false), this)">Save</button><button class="btn btn-primary btn-sm" onclick="guardedSave(()=>qcdCmpSave(true), this)">Submit For Approval</button></div></div>'
     +'<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px 16px;margin-bottom:12px;"><div class="field"><label>Comparison Title</label><input id="qcdCmpTitle" value="'+esc(c.title||'')+'"></div><div class="field"><label>Date</label><div style="font-weight:600;">'+fmtDate(c.date)+'</div></div><div class="field"><label>Prepared By</label><div style="font-weight:600;">'+esc(c.prepared_by||state.userName||'')+'</div></div></div>'
     +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:12px;">'+cards+addCard+'</div>'
     +'<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;"><input id="qcdAddMat" placeholder="+ Add Material — Search Material Master…" autocomplete="off" style="width:340px;max-width:100%;" oninput="qcdMatTA(\'cmp\',null)"><span style="margin-left:auto;font-size:11px;font-weight:600;color:var(--muted);">Rates Net Of Discount, Excl. GST</span></div>'
@@ -27956,6 +27962,45 @@ function _qcdFillRfq(s){
   const set=(id,v)=>{ const e=document.getElementById(id); if(e&&v&&!e.value) e.value=v; };
   set('rqQuoteRef',s.quote_ref); set('rqPayTerms',s.payment_terms);
   toast('Filled '+n+' Of '+items.length+' Lines From The Scan'+(n<items.length?' — Enter The Rest':''),n?'success':'warn',7000);
+}
+// ── v219.2 · downloads (Excel) ────────────────────────────────────────────────────────────────────
+function _qcdFile(n){ return String(n||'file').replace(/[^A-Za-z0-9._-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,80); }
+function _qcdXlsx(name,sheets){
+  if(typeof XLSX==='undefined'){ toast('Excel Library Not Loaded — Check The Connection And Reload','error',6000); return; }
+  const wb=XLSX.utils.book_new();
+  sheets.forEach(sh=>{ const ws=XLSX.utils.aoa_to_sheet(sh.aoa); if(sh.cols) ws['!cols']=sh.cols.map(w=>({wch:w})); XLSX.utils.book_append_sheet(wb,ws,sh.name.slice(0,31)); });
+  XLSX.writeFile(wb,_qcdFile(name)+'.xlsx');
+}
+function qcdTableDownload(tableId,name){
+  const t=document.getElementById(tableId); if(!t){ toast('Nothing To Download','error'); return; }
+  if(typeof XLSX==='undefined'){ toast('Excel Library Not Loaded — Check The Connection And Reload','error',6000); return; }
+  XLSX.writeFile(XLSX.utils.table_to_book(t,{sheet:'Sheet1',raw:false}),_qcdFile(name)+'.xlsx');
+}
+function _qcdQuoteHead(s){ return [['Vendor',s.vendor_name||''],['Vendor GSTIN',s.vendor_gstin||''],['Quote Ref',s.quote_ref||''],['Quote Date',s.quote_date||''],['Document',s.doc_kind||''],['File',s.filename||''],[]]; }
+function _qcdQuoteAoa(s){
+  return _qcdQuoteHead(s).concat([['Sl','Quote Description','Material Code','Material Master','Match','Qty','UOM','List Rate','Disc %','Net Rate','GST %','Amount']],
+    (s.lines||[]).map(l=>{ const m=l.match||{}; return [l.sno,l.desc,m.kind==='ok'?m.code:'',m.name||'',m.kind==='ok'?'Matched':m.kind==='verify'?'Verify':'Not Mapped',num(l.qty),l.uom||'',num(l.list),num(l.disc),num(l.net),num(l.gst),num(l.amount)]; }),
+    [[],['','Total','','','','','','','','','',(s.lines||[]).reduce((a,l)=>a+num(l.amount),0)]]);
+}
+function qcdQuoteDownload(){ const s=_qcd.scan; if(!s) return; _qcdSrPull(); _qcdXlsx('Quote_'+(s.vendor_name||'Vendor')+'_'+(s.quote_ref||''),[{name:'Quote Lines',aoa:_qcdQuoteAoa(s),cols:[5,46,12,40,11,10,7,11,8,11,7,14]}]); }
+function qcdRcDownload(){
+  const s=_qcd.scan, rc=_qcd.rc; if(!s||!rc) return; const k=rc.k, d=k.cQ-k.cL, r2=n=>Math.round(num(n)*100)/100;
+  const aoa=_qcdQuoteHead(s).concat([
+    ['Quote Total (Basic)',r2(k.qT)],['Compared Items',k.n+' Of '+rc.rows.length],['Quote Value — Compared Items',r2(k.cQ)],['Last PO Value — Compared Items',r2(k.cL)],
+    [d>0.005?'Excess Over Last PO':'Discount Vs Last PO',r2(Math.abs(d)),k.cL>0?r2(Math.abs(d/k.cL*100))+' %':''],['Not Compared',r2(Math.max(0,k.qT-k.cQ))],['Rate Basis','Approved POs — This Project · Net Of Discount, Excl. GST'],[],
+    ['Sl','Material Code','Material','Quote Description','Quote UOM','Quote Qty','Quote Net Rate','Unit Factor','Compared UOM','Compared Qty','Low','High','Last','Last PO Vendor','Last PO','Last PO Date','Latest Quote (Compared)','Vs Last %','Position','Impact (₹)']],
+    rc.rows.map(r=>{ const h=r.h||{}, cmp=(r.kind==='up'||r.kind==='down'||r.kind==='same');
+      return [r.sl,r.code,r.name,r.desc,r.uom||'',num(r.qty),num(r.net),cmp?r.f:'',cmp?(r.mism?h.last_uom:r.uom)||'':'',cmp?r2(r.cqty):'',r.h?num(h.low):'',r.h?num(h.high):'',r.h?num(h.last_rate):'',h.last_vendor||'',h.last_po||'',h.last_po_date||'',cmp?num(r.cnet):'',cmp?r2(r.pct):'',r.kind==='none'?'No History':r.kind==='unit'?'Check Unit':r.pos,cmp?r2(r.imp):'']; }));
+  _qcdXlsx('Rate_Check_'+(s.vendor_name||'Vendor')+'_'+(s.quote_ref||''),[{name:'Rate Check',aoa:aoa,cols:[5,12,38,44,9,10,12,9,11,11,10,10,10,34,26,12,14,9,13,13]},{name:'Quote Lines',aoa:_qcdQuoteAoa(s),cols:[5,46,12,40,11,10,7,11,8,11,7,14]}]);
+}
+function qcdCmpDownload(){
+  const c=_qcd.cmp; if(!c) return; _qcdCmpPull(); const k=_qcdCmpCalc(), r2=n=>Math.round(num(n)*100)/100;
+  const aoa=[['Cost Comparison',c.qc||'Not Saved'],['Title',c.title||''],['Date',c.date||''],['Recommended Vendor',c.rec!=null?c.vendors[c.rec].name:''],[],
+    ['','','','','Vendor'].concat(...c.vendors.map(v=>[v.name,''])),['','','','','Quote Ref'].concat(...c.vendors.map(v=>[v.quote_ref||'',''])),['','','','','Quote Date'].concat(...c.vendors.map(v=>[v.quote_date||'',''])),['','','','','Payment Terms'].concat(...c.vendors.map(v=>[v.payment_terms||'',''])),[],
+    ['Sl','Material Code','Material','UOM','Qty','Last PO Rate'].concat(...c.vendors.map(v=>[v.name+' Rate',v.name+' Amount']),['Lowest'])]
+    .concat(c.mats.map((m,mi)=>{ const h=_qcd.hist[m.code]; return [mi+1,m.code,m.name,m.uom||'',num(m.qty),h&&num(h.last_rate)>0?num(h.last_rate):''].concat(...c.vendors.map((v,vi)=>{ const rt=v.rates[m.code]; return [rt&&num(rt.rate)>0?num(rt.rate):'',k.rows[mi].amts[vi]==null?'':r2(k.rows[mi].amts[vi])]; }),[k.rows[mi].low!=null?c.vendors[k.rows[mi].low].name:k.rows[mi].tie?'Same':'']); }),
+    [[],['','','Basic Total','','',''].concat(...c.vendors.map((v,vi)=>['',r2(k.tot[vi].basic)])),['','','GST','','',''].concat(...c.vendors.map((v,vi)=>['',r2(k.tot[vi].gst)])),['','','Total With GST','','',''].concat(...c.vendors.map((v,vi)=>['',r2(k.tot[vi].basic+k.tot[vi].gst)]))]);
+  _qcdXlsx('Cost_Comparison_'+(c.qc||c.title||'Draft'),[{name:'Comparison',aoa:aoa,cols:[5,12,40,8,10,12].concat(...c.vendors.map(()=>[13,15]),[26])}]);
 }
 // ═══ end v219 · M113 ══════════════════════════════════════════════════════════════════════════════
 
@@ -28406,7 +28451,7 @@ async function viewQC(qcNum) {
   const statusBadge=`<span class="status ${h.status.toLowerCase().replace(/\s/g,'-')}" style="margin-left:8px;">${h.status}</span>`;
   const canCreatePONow=mergedPerms().canCreatePO&&h.status==='Approved';
   const canCancelQC=mergedPerms().canApproveQC&&h.status==='Approved';
-  const printBtn=`<button class="btn btn-ghost btn-sm" onclick="printQCPopup('${esc(qcNum)}')">🖨 Print</button>`;
+  const printBtn=`<button class="btn btn-ghost btn-sm" onclick="printQCPopup('${esc(qcNum)}')">🖨 Print</button><button class="btn btn-ghost btn-sm" style="margin-left:4px;" onclick="qcdTableDownload('qcCompareTable','QC_${esc(qcNum)}')">Download</button>`;   // v219.2
   const actionBtns=isApproval
     ?`${printBtn}
       <button class="btn btn-primary" onclick="confirmApproveQC('${esc(qcNum)}')">✓ Approve</button>

@@ -4830,6 +4830,10 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
     <div id="qcdCard" class="card" style="display:none;margin-top:12px;"></div>
     <input type="file" id="qcdFile" accept="application/pdf,image/*" style="display:none;" onchange="qcdFileChosen(this)">
     <div class="typeahead-results" id="qcdMatRes"></div>
+    <div id="qcdTabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button class="btn btn-sm btn-primary" id="qcdTab_qc" onclick="qcdListTab('qc')">Quote Comparisons</button>
+      <button class="btn btn-sm btn-ghost" id="qcdTab_rc" onclick="qcdListTab('rc')">Saved Rate Checks</button>
+    </div>
     <div id="qcListCard" class="card" style="margin-top:12px;">
       <h3>Quote Comparisons<span style="float:right;display:flex;gap:8px;margin-top:-4px;"><button class="btn btn-ghost btn-sm" onclick="qcdScanStart('check',null)">Scan Quote</button><button class="btn btn-primary btn-sm" onclick="qcdNew()">+ Direct Comparison</button></span></h3>
       <div id="qcLegendCard" style="border:1px solid var(--border);border-radius:6px;margin-bottom:14px;overflow:hidden;">
@@ -4853,8 +4857,8 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
       </div>
     </div>
     <!-- v219 · M113: saved rate checks -->
-    <div id="qcdScansCard" class="card" style="margin-top:12px;">
-      <h3>Saved Rate Checks</h3>
+    <div id="qcdScansCard" class="card" style="display:none;margin-top:12px;">
+      <h3>Saved Rate Checks<span style="float:right;display:flex;gap:8px;margin-top:-4px;"><button class="btn btn-ghost btn-sm" onclick="qcdScanStart('check',null)">Scan Quote</button></span></h3>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Scanned On</th><th>Vendor</th><th>Quote Ref</th><th>Quote Date</th><th class="num">Lines</th><th class="num">Basic Value</th><th>Scanned By</th><th>Actions</th></tr></thead>
@@ -27143,7 +27147,6 @@ async function newRFQ() {
   if (!puState.materials.length) await apiLoadMaterials();
   document.getElementById('rfqForm').style.display='block';
   document.getElementById('rfqListCard').style.display='none';
-  document.getElementById('qcListCard').style.display='none';
   document.getElementById('rfq_date').value=today();
   document.getElementById('rfq_number').value='RFQ/'+currentFY()+'/—— (auto)';
   ['rfq_description','rfq_remarks'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
@@ -27325,7 +27328,6 @@ function addRFQItem() {
 function closeRFQForm() {
   document.getElementById('rfqForm').style.display='none';
   document.getElementById('rfqListCard').style.display='block';
-  document.getElementById('qcListCard').style.display='block';
 }
 
 async function saveRFQ() {
@@ -27478,14 +27480,21 @@ function _qcdPill(txt,bg,fg){ return '<span style="display:inline-block;padding:
 function _qcdTile(label,val,fg,sub){ return '<div style="flex:1 1 150px;border:1px solid var(--border);border-radius:8px;padding:8px 12px;"><div style="font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);">'+esc(label)+'</div><div style="font-size:15px;font-weight:700;'+(fg?'color:'+fg+';':'')+'">'+val+'</div>'+(sub?'<div style="font-size:10px;font-weight:600;color:var(--muted);margin-top:2px;">'+esc(sub)+'</div>':'')+'</div>'; }
 function _qcdShow(html,keepScroll){
   const c=document.getElementById('qcdCard'); if(!c) return; c.innerHTML=html; c.style.display='block';
-  ['qcListCard','qcdScansCard'].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display='none'; });
+  _qcdListShow(false);
   if(!keepScroll) c.scrollIntoView({block:'start'});
 }
 function qcdClose(){
   const c=document.getElementById('qcdCard'); if(c){ c.style.display='none'; c.innerHTML=''; }
-  ['qcListCard','qcdScansCard'].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display='block'; });
+  _qcdListShow(true);
   _qcd.scan=null; _qcd.cmp=null; _qcd.target=null; _qcdHideTA();
 }
+function _qcdWorking(){ const c=document.getElementById('qcdCard'); return !!(c&&c.style.display!=='none'&&c.innerHTML); }
+function _qcdListShow(on){   // v219.4: the two lists are tabs, one shown at a time
+  const t=_qcd.listTab||'qc', set=(id,v)=>{ const e=document.getElementById(id); if(e) e.style.display=v; };
+  set('qcdTabs',on?'flex':'none'); set('qcListCard',on&&t==='qc'?'block':'none'); set('qcdScansCard',on&&t==='rc'?'block':'none');
+  [['qc','Quote Comparisons',(puState.qcList||[]).length],['rc','Saved Rate Checks',(_qcd.scans||[]).length]].forEach(x=>{ const b=document.getElementById('qcdTab_'+x[0]); if(b){ b.className='btn btn-sm '+(t===x[0]?'btn-primary':'btn-ghost'); b.textContent=x[1]+' ('+x[2]+')'; } });
+}
+function qcdListTab(t){ _qcd.listTab=t; _qcdListShow(true); }
 function _qcdHideTA(){ const r=document.getElementById('qcdMatRes'); if(r){ r.classList.remove('show'); r.style.display='none'; } }
 
 // ── reading a quote ───────────────────────────────────────────────────────────────────────────────
@@ -27745,6 +27754,7 @@ function _qcdRcBuild(s){
 }
 function _qcdRcRows(rc){
   const f=_qcd.rcFilter, RED='#991b1b', GRN='#166534';
+  if(_qcdPhone()) return _qcdRcCards(rc);
   return _qcdRcView(rc).map(r=>{ const h=r.h; const fg=r.kind==='up'?RED:r.kind==='down'?GRN:'inherit', bg=r.kind==='up'?'#fdf1ef':r.kind==='down'?'#eef8f0':'transparent';
     const cmp=(r.kind==='up'||r.kind==='down'||r.kind==='same'), conv=cmp&&r.mism;
     let pos;
@@ -27784,7 +27794,7 @@ async function qcdRateCheck(){
     +'<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdRcExcel()">Excel Report</button><button class="btn btn-ghost btn-sm" onclick="qcdRcPdf()">PDF Report</button>'+(s.id?'<span class="muted" style="align-self:center;font-size:11px;font-weight:600;">Saved</span>':'<button class="btn btn-ghost btn-sm" id="qcdRcSaveBtn" onclick="guardedSave(()=>qcdSaveRateCheck(), this)">Save Rate Check</button>')
     +'<button class="btn btn-primary btn-sm" onclick="qcdUseInCmp()">'+(_qcd.target==='cmp'?'Add To Comparison':'Create Cost Comparison')+'</button></div></div>'
     +'<div id="qcdRcHead">'+_qcdRcHead(rc)+'</div>'
-    +'<div class="table-wrap"><table><thead id="qcdRcThead">'+_qcdRcThead()+'</thead><tbody id="qcdRcBody">'+_qcdRcRows(rc)+'</tbody></table></div>');
+    +_qcdRcTable(rc));
 }
 function _qcdRcRepaint(rebuild){ if(rebuild&&_qcd.scan) _qcd.rc=_qcdRcBuild(_qcd.scan); const rc=_qcd.rc; if(!rc) return; const h=document.getElementById('qcdRcHead'), b=document.getElementById('qcdRcBody'); if(h) h.innerHTML=_qcdRcHead(rc); if(b) b.innerHTML=_qcdRcRows(rc); }
 function qcdRcFilter(k){ _qcd.rcFilter=k; _qcdRcRepaint(false); }
@@ -27817,6 +27827,7 @@ async function qcdLoadScans(){
   const b=document.getElementById('qcdScansBody'); if(!b) return;
   b.innerHTML=_qcd.scans.map(r=>'<tr><td>'+fmtDate((r.created_at||'').slice(0,10))+'</td><td>'+esc(r.vendor_name||'')+'</td><td class="mono">'+esc(r.quote_ref||'—')+'</td><td>'+(r.quote_date?fmtDate(r.quote_date):'—')+'</td><td class="num">'+(r.line_count||0)+'</td><td class="num">'+_qcdF2(r.basic_total)+'</td><td>'+esc(r.created_by_name||'—')+'</td><td><button class="btn btn-ghost btn-sm" data-id="'+esc(r.id)+'" onclick="qcdOpenScan(this.dataset.id)">View</button></td></tr>').join('')
     ||'<tr><td colspan="8" class="center muted">No Saved Rate Checks.</td></tr>';
+  if(!_qcdWorking()) _qcdListShow(true);
 }
 async function qcdOpenScan(id){
   const r=_qcd.scans.find(x=>x.id===id); if(!r) return;
@@ -27929,7 +27940,7 @@ async function qcdCmpSave(submit){
     if(submit){ await puRPC('rpc_qc_submit_direct',{qc_number:c.qc}); flashSuccess('QC '+c.qc+' Submitted For Approval'); qcdClose(); }
     else { flashSuccess('QC '+c.qc+' Saved'); qcdRenderCmp(true); }
     await loadQCList();
-    if(submit){ const l=document.getElementById('qcListCard'); if(l) l.style.display='block'; }
+    if(submit){ _qcd.listTab='qc'; _qcdListShow(true); }
   }catch(e){ toast('Error: '+e.message,'error',7000); }
   finally{ pbDone(); }
 }
@@ -28028,7 +28039,34 @@ function qcdRcSort(k){
   ['sl','name','uom','qty','low','high','last','po','net','pct','pos','imp'].forEach(c=>{ const e=document.getElementById('qcdRcAr_'+c); if(e) e.textContent=(_qcd.rcSort.k===c?(_qcd.rcSort.d>0?'▲':'▼'):'↕'); });
   const b=document.getElementById('qcdRcBody'); if(b&&_qcd.rc) b.innerHTML=_qcdRcRows(_qcd.rc);
 }
-function qcdRcClear(){ _qcd.rcQ={mat:'',po:'',pos:''}; _qcd.rcSort={k:null,d:1}; const h=document.getElementById('qcdRcThead'); if(h) h.innerHTML=_qcdRcThead(); const b=document.getElementById('qcdRcBody'); if(b&&_qcd.rc) b.innerHTML=_qcdRcRows(_qcd.rc); }
+function qcdRcClear(){ _qcd.rcQ={mat:'',po:'',pos:''}; _qcd.rcSort={k:null,d:1}; const h=document.getElementById('qcdRcThead'); if(h&&!_qcdPhone()) h.innerHTML=_qcdRcThead(); const b=document.getElementById('qcdRcBody'); if(b&&_qcd.rc) b.innerHTML=_qcdRcRows(_qcd.rc); }
+
+// v219.4 · phone: the Rate Check table becomes one card per material
+function _qcdPhone(){ return !!(window.matchMedia&&window.matchMedia('(max-width:640px)').matches); }
+function _qcdRcTable(rc){
+  if(!_qcdPhone()) return '<div class="table-wrap"><table><thead id="qcdRcThead">'+_qcdRcThead()+'</thead><tbody id="qcdRcBody">'+_qcdRcRows(rc)+'</tbody></table></div>';
+  const so=_qcd.rcSort||{}, cur=(so.k||'')+':'+(so.d||1), opt=(v,l)=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>'+l+'</option>';
+  return '<div id="qcdRcThead" style="display:flex;gap:8px;margin-bottom:10px;"><input id="qcdRcQMat" value="'+esc((_qcd.rcQ||{}).mat||'')+'" placeholder="Search Material…" autocomplete="off" style="flex:1;min-width:0;" oninput="qcdRcSearch()">'
+    +'<select id="qcdRcSortSel" aria-label="Sort" style="max-width:46%;" onchange="qcdRcSortPick(this.value)">'+opt(':1','Quote Order')+opt('imp:-1','Impact: High To Low')+opt('imp:1','Impact: Low To High')+opt('pct:-1','Vs Last: High To Low')+opt('net:-1','Rate: High To Low')+opt('name:1','Material: A To Z')+'</select></div>'
+    +'<div id="qcdRcBody">'+_qcdRcRows(rc)+'</div>';
+}
+function qcdRcSortPick(v){ const p=String(v||':1').split(':'); _qcd.rcSort={k:p[0]||null,d:+p[1]||1}; const b=document.getElementById('qcdRcBody'); if(b&&_qcd.rc) b.innerHTML=_qcdRcRows(_qcd.rc); }
+function _qcdRcCards(rc){
+  const RED='#991b1b', GRN='#166534';
+  const cell=(l,v,st)=>'<div style="min-width:0;"><div style="font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);">'+l+'</div><div style="font-weight:600;font-size:13px;'+(st||'')+'">'+v+'</div></div>';
+  return _qcdRcView(rc).map(r=>{ const h=r.h, cmp=(r.kind==='up'||r.kind==='down'||r.kind==='same'), conv=cmp&&r.mism, fg=r.kind==='up'?RED:r.kind==='down'?GRN:'inherit';
+    const pill=r.kind==='none'?_qcdPill('No History','#eef1f6','#3d4d66'):r.kind==='unit'?_qcdPill('Check Unit','#fef3c7','#7a4b00'):r.pos==='Below Low'?_qcdPill(r.pos,'#dcfce7',GRN):r.pos==='Above High'?_qcdPill(r.pos,'#fee2e2',RED):_qcdPill(r.pos,'#eef1f6','#3d4d66');
+    const unit=r.kind==='unit'?'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:12px;">1 '+esc(r.uom||'Unit')+' = <input id="qcdCv_'+r.sl+'" inputmode="decimal" value="1" style="width:64px;text-align:right;"> '+esc(h.last_uom||'')+' <button class="btn btn-primary btn-sm" onclick="qcdRcUnit('+r.sl+')">Accept</button></div>'
+      :conv?'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:11px;" class="muted">1 '+esc(r.uom||'')+' = '+r.f+' '+esc(h.last_uom||'')+' <button class="btn btn-ghost btn-sm" onclick="qcdRcUnitReset('+r.sl+')">Change Unit</button></div>':'';
+    return '<div style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:var(--bg,#fff);">'
+      +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><div style="min-width:0;"><div style="font-weight:700;font-size:13px;">'+r.sl+'. '+esc(r.name)+'</div><div class="muted" style="font-size:10px;">'+esc(r.desc)+'</div></div><div style="flex-shrink:0;">'+pill+'</div></div>'+unit
+      +'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin-top:8px;">'
+      +cell('Qty',_qcdQty(conv?r.cqty:r.qty)+' <span class="muted" style="font-weight:400;font-size:11px;">'+esc(conv?(h.last_uom||''):(r.uom||''))+'</span>')+cell('Latest Quote',_qcdF2(conv?r.cnet:r.net),'font-weight:700;')+cell('Last',h?_qcdF2(h.last_rate):'—')
+      +cell('Low',h?_qcdF2(h.low):'—')+cell('High',h?_qcdF2(h.high):'—')+cell('Vs Last',cmp?(r.kind==='same'?'0.0 %':_qcdSg(r.diff,Math.abs(r.pct).toFixed(1)+' %')):'—','color:'+fg+';')+'</div>'
+      +'<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-end;margin-top:8px;border-top:1px solid var(--border);padding-top:6px;"><span class="muted" style="font-size:10px;min-width:0;">'+(h?esc(h.last_vendor||'')+' · '+esc(h.last_po||'')+' · '+fmtDate(h.last_po_date):'No Approved PO')+'</span>'
+      +'<span style="flex-shrink:0;font-weight:700;font-size:13px;color:'+fg+';">'+(cmp?'Impact '+(r.kind==='same'?'0':_qcdSg(r.imp,'₹ '+_qcdF0(Math.abs(r.imp)))):'')+'</span></div></div>';
+  }).join('')||'<div class="center muted" style="padding:16px;">No Lines.</div>';
+}
 
 // The report: one data set, two renderings. Negotiation order = biggest rupee excess over the last PO first.
 function _qcdRcReport(s,rc){
@@ -40398,7 +40436,7 @@ function navDash(mainTab, subTab, statusFilter) {
   if (mainTabEl) mainTabEl.click();
   if (mainTab === 'plan') { _dashPlanGo(subTab); return; }
   setTimeout(function() {
-    const tabArg = (mainTab==='purchase' && subTab==='qc') ? 'rfq' : subTab;
+    const tabArg = subTab;   // v219.4: qc is its own Purchase sub-tab
     if (mainTab === 'ho' && subTab) switchHOTab(subTab);
     else if (mainTab === 'wo' && subTab) switchWOTab(subTab);
     else if (mainTab === 'purchase' && subTab) switchPUTab(tabArg);
@@ -40421,7 +40459,7 @@ function navDash(mainTab, subTab, statusFilter) {
     }
     const fn = window[_DASH_RENDER[key]];
     if (typeof fn === 'function') { try { fn(); } catch(e) { console.warn('navDash render', e); } }
-    if (subTab === 'qc') { const c=document.getElementById('qcListCard'); if(c) c.scrollIntoView({block:'start'}); }
+    if (subTab === 'qc' && !_qcdWorking()) qcdListTab('qc');
   }, 200);
 }
 document.addEventListener('change', function(e){ const t=e.target; if(t && t.classList && t.classList.contains('dash-set')) t.classList.remove('dash-set'); }, true);

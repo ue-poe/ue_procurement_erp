@@ -27745,7 +27745,7 @@ function _qcdRcBuild(s){
 }
 function _qcdRcRows(rc){
   const f=_qcd.rcFilter, RED='#991b1b', GRN='#166534';
-  return rc.rows.filter(r=>f==='all'||r.kind===f).map(r=>{ const h=r.h; const fg=r.kind==='up'?RED:r.kind==='down'?GRN:'inherit', bg=r.kind==='up'?'#fdf1ef':r.kind==='down'?'#eef8f0':'transparent';
+  return _qcdRcView(rc).map(r=>{ const h=r.h; const fg=r.kind==='up'?RED:r.kind==='down'?GRN:'inherit', bg=r.kind==='up'?'#fdf1ef':r.kind==='down'?'#eef8f0':'transparent';
     const cmp=(r.kind==='up'||r.kind==='down'||r.kind==='same'), conv=cmp&&r.mism;
     let pos;
     if(r.kind==='none') pos=_qcdPill('No History','#eef1f6','#3d4d66');
@@ -27778,13 +27778,13 @@ async function qcdRateCheck(){
   const s=_qcd.scan; if(!s) return; _qcdSrPull();
   const eff=_qcdEff(s); if(!eff.length){ toast('Map At Least One Line To A Material First','error'); return; }
   pbShow('Loading rate history…'); try{ await _qcdHist(eff.map(e=>e.code)); } finally{ pbDone(); }
-  _qcd.rcFilter='all'; _qcd.rc=_qcdRcBuild(s); const rc=_qcd.rc;
+  _qcd.rcFilter='all'; _qcd.rcQ={mat:'',po:'',pos:''}; _qcd.rcSort={k:null,d:1}; _qcd.rc=_qcdRcBuild(s); const rc=_qcd.rc;
   _qcdShow('<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;">'
     +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdRcBack()">Back</button><h3 style="margin:0;border:0;padding:0;">Rate Check</h3><span style="font-weight:600;">'+esc(s.vendor_name||'')+(s.quote_ref?' · '+esc(s.quote_ref):'')+(s.quote_date?' · '+fmtDate(s.quote_date):'')+'</span></div>'
-    +'<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdRcDownload()">Download</button>'+(s.id?'<span class="muted" style="align-self:center;font-size:11px;font-weight:600;">Saved</span>':'<button class="btn btn-ghost btn-sm" id="qcdRcSaveBtn" onclick="guardedSave(()=>qcdSaveRateCheck(), this)">Save Rate Check</button>')
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdRcExcel()">Excel Report</button><button class="btn btn-ghost btn-sm" onclick="qcdRcPdf()">PDF Report</button>'+(s.id?'<span class="muted" style="align-self:center;font-size:11px;font-weight:600;">Saved</span>':'<button class="btn btn-ghost btn-sm" id="qcdRcSaveBtn" onclick="guardedSave(()=>qcdSaveRateCheck(), this)">Save Rate Check</button>')
     +'<button class="btn btn-primary btn-sm" onclick="qcdUseInCmp()">'+(_qcd.target==='cmp'?'Add To Comparison':'Create Cost Comparison')+'</button></div></div>'
     +'<div id="qcdRcHead">'+_qcdRcHead(rc)+'</div>'
-    +'<div class="table-wrap"><table><thead><tr><th>Sl</th><th>Material</th><th class="c">UOM</th><th class="num">Quote Qty</th><th class="num">Low</th><th class="num">High</th><th class="num">Last</th><th>Last PO</th><th class="num">Latest Quote</th><th class="num">Vs Last</th><th>Position</th><th class="num">Impact (₹)</th></tr></thead><tbody id="qcdRcBody">'+_qcdRcRows(rc)+'</tbody></table></div>');
+    +'<div class="table-wrap"><table><thead id="qcdRcThead">'+_qcdRcThead()+'</thead><tbody id="qcdRcBody">'+_qcdRcRows(rc)+'</tbody></table></div>');
 }
 function _qcdRcRepaint(rebuild){ if(rebuild&&_qcd.scan) _qcd.rc=_qcdRcBuild(_qcd.scan); const rc=_qcd.rc; if(!rc) return; const h=document.getElementById('qcdRcHead'), b=document.getElementById('qcdRcBody'); if(h) h.innerHTML=_qcdRcHead(rc); if(b) b.innerHTML=_qcdRcRows(rc); }
 function qcdRcFilter(k){ _qcd.rcFilter=k; _qcdRcRepaint(false); }
@@ -27983,16 +27983,6 @@ function _qcdQuoteAoa(s){
     [[],['','Total','','','','','','','','','',(s.lines||[]).reduce((a,l)=>a+num(l.amount),0)]]);
 }
 function qcdQuoteDownload(){ const s=_qcd.scan; if(!s) return; _qcdSrPull(); _qcdXlsx('Quote_'+(s.vendor_name||'Vendor')+'_'+(s.quote_ref||''),[{name:'Quote Lines',aoa:_qcdQuoteAoa(s),cols:[5,46,12,40,11,10,7,11,8,11,7,14]}]); }
-function qcdRcDownload(){
-  const s=_qcd.scan, rc=_qcd.rc; if(!s||!rc) return; const k=rc.k, d=k.cQ-k.cL, r2=n=>Math.round(num(n)*100)/100;
-  const aoa=_qcdQuoteHead(s).concat([
-    ['Quote Total (Basic)',r2(k.qT)],['Compared Items',k.n+' Of '+rc.rows.length],['Quote Value — Compared Items',r2(k.cQ)],['Last PO Value — Compared Items',r2(k.cL)],
-    [d>0.005?'Excess Over Last PO':'Discount Vs Last PO',r2(Math.abs(d)),k.cL>0?r2(Math.abs(d/k.cL*100))+' %':''],['Not Compared',r2(Math.max(0,k.qT-k.cQ))],['Rate Basis','Approved POs — This Project · Net Of Discount, Excl. GST'],[],
-    ['Sl','Material Code','Material','Quote Description','Quote UOM','Quote Qty','Quote Net Rate','Unit Factor','Compared UOM','Compared Qty','Low','High','Last','Last PO Vendor','Last PO','Last PO Date','Latest Quote (Compared)','Vs Last %','Position','Impact (₹)']],
-    rc.rows.map(r=>{ const h=r.h||{}, cmp=(r.kind==='up'||r.kind==='down'||r.kind==='same');
-      return [r.sl,r.code,r.name,r.desc,r.uom||'',num(r.qty),num(r.net),cmp?r.f:'',cmp?(r.mism?h.last_uom:r.uom)||'':'',cmp?r2(r.cqty):'',r.h?num(h.low):'',r.h?num(h.high):'',r.h?num(h.last_rate):'',h.last_vendor||'',h.last_po||'',h.last_po_date||'',cmp?num(r.cnet):'',cmp?r2(r.pct):'',r.kind==='none'?'No History':r.kind==='unit'?'Check Unit':r.pos,cmp?r2(r.imp):'']; }));
-  _qcdXlsx('Rate_Check_'+(s.vendor_name||'Vendor')+'_'+(s.quote_ref||''),[{name:'Rate Check',aoa:aoa,cols:[5,12,38,44,9,10,12,9,11,11,10,10,10,34,26,12,14,9,13,13]},{name:'Quote Lines',aoa:_qcdQuoteAoa(s),cols:[5,46,12,40,11,10,7,11,8,11,7,14]}]);
-}
 function qcdCmpDownload(){
   const c=_qcd.cmp; if(!c) return; _qcdCmpPull(); const k=_qcdCmpCalc(), r2=n=>Math.round(num(n)*100)/100;
   const aoa=[['Cost Comparison',c.qc||'Not Saved'],['Title',c.title||''],['Date',c.date||''],['Recommended Vendor',c.rec!=null?c.vendors[c.rec].name:''],[],
@@ -28001,6 +27991,169 @@ function qcdCmpDownload(){
     .concat(c.mats.map((m,mi)=>{ const h=_qcd.hist[m.code]; return [mi+1,m.code,m.name,m.uom||'',num(m.qty),h&&num(h.last_rate)>0?num(h.last_rate):''].concat(...c.vendors.map((v,vi)=>{ const rt=v.rates[m.code]; return [rt&&num(rt.rate)>0?num(rt.rate):'',k.rows[mi].amts[vi]==null?'':r2(k.rows[mi].amts[vi])]; }),[k.rows[mi].low!=null?c.vendors[k.rows[mi].low].name:k.rows[mi].tie?'Same':'']); }),
     [[],['','','Basic Total','','',''].concat(...c.vendors.map((v,vi)=>['',r2(k.tot[vi].basic)])),['','','GST','','',''].concat(...c.vendors.map((v,vi)=>['',r2(k.tot[vi].gst)])),['','','Total With GST','','',''].concat(...c.vendors.map((v,vi)=>['',r2(k.tot[vi].basic+k.tot[vi].gst)]))]);
   _qcdXlsx('Cost_Comparison_'+(c.qc||c.title||'Draft'),[{name:'Comparison',aoa:aoa,cols:[5,12,40,8,10,12].concat(...c.vendors.map(()=>[13,15]),[26])}]);
+}
+// ── v219.3 · Rate Check: search, sort, and the formatted report (Excel + PDF) ─────────────────────
+function _qcdDmy(d){ const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?m[3]+'/'+m[2]+'/'+m[1]:String(d||''); }
+function _qcdPl(n,w){ return n+' '+w+(n===1?'':'s'); }
+function _qcdRcPosText(r){ return r.kind==='none'?'No History':r.kind==='unit'?'Check Unit':(r.pos||''); }
+function _qcdRcSortVal(r,k){
+  const h=r.h||{}, cmp=(r.kind==='up'||r.kind==='down'||r.kind==='same');
+  switch(k){
+    case 'sl': return r.sl; case 'name': return String(r.name||'').toLowerCase(); case 'uom': return String(r.uom||'').toLowerCase();
+    case 'qty': return num(r.cqty!=null?r.cqty:r.qty); case 'low': return r.h?num(h.low):null; case 'high': return r.h?num(h.high):null; case 'last': return r.h?num(h.last_rate):null;
+    case 'po': return r.h?String(h.last_vendor||'').toLowerCase()+' '+String(h.last_po_date||''):null; case 'net': return num(r.cnet!=null?r.cnet:r.net);
+    case 'pct': return cmp?r.pct:null; case 'pos': return _qcdRcPosText(r).toLowerCase(); case 'imp': return cmp?r.imp:null; }
+  return null;
+}
+function _qcdRcView(rc){
+  const f=_qcd.rcFilter, q=_qcd.rcQ||{}, so=_qcd.rcSort||{};
+  const tm=_fuzzyTokens(q.mat||''), tp=_fuzzyTokens(q.po||''), ts=_fuzzyTokens(q.pos||'');
+  let rows=rc.rows.filter(r=>f==='all'||r.kind===f);
+  if(tm.length) rows=rows.filter(r=>_fuzzyMatch((r.name||'')+' '+(r.desc||'')+' '+(r.code||''),tm));
+  if(tp.length) rows=rows.filter(r=>r.h&&_fuzzyMatch((r.h.last_vendor||'')+' '+(r.h.last_po||''),tp));
+  if(ts.length) rows=rows.filter(r=>_fuzzyMatch(_qcdRcPosText(r),ts));
+  if(so.k){ const d=so.d||1; rows=rows.slice().sort((a,b)=>{ const x=_qcdRcSortVal(a,so.k), y=_qcdRcSortVal(b,so.k); if(x==null&&y==null) return a.sl-b.sl; if(x==null) return 1; if(y==null) return -1; return (x<y?-1:x>y?1:0)*d||a.sl-b.sl; }); }
+  return rows;
+}
+function _qcdRcThead(){
+  const so=_qcd.rcSort||{}, q=_qcd.rcQ||{};
+  const th=(k,label,cls)=>'<th'+(cls?' class="'+cls+'"':'')+' style="cursor:pointer;user-select:none;white-space:nowrap;" onclick="qcdRcSort(\''+k+'\')">'+label+' <span id="qcdRcAr_'+k+'" style="font-size:10px;opacity:.7;">'+(so.k===k?(so.d>0?'▲':'▼'):'↕')+'</span></th>';
+  const fi=(id,val)=>'<input id="'+id+'" value="'+esc(val||'')+'" placeholder="Search…" autocomplete="off" style="width:100%;padding:4px 6px;font-size:11px;" oninput="qcdRcSearch()">';
+  return '<tr>'+th('sl','Sl')+th('name','Material')+th('uom','UOM','c')+th('qty','Quote Qty','num')+th('low','Low','num')+th('high','High','num')+th('last','Last','num')+th('po','Last PO')+th('net','Latest Quote','num')+th('pct','Vs Last','num')+th('pos','Position')+th('imp','Impact (₹)','num')+'</tr>'
+    +'<tr style="background:var(--input-bg);"><td></td><td style="padding:4px 6px;">'+fi('qcdRcQMat',q.mat)+'</td><td></td><td></td><td></td><td></td><td></td><td style="padding:4px 6px;">'+fi('qcdRcQPo',q.po)+'</td><td></td><td></td><td style="padding:4px 6px;">'+fi('qcdRcQPos',q.pos)+'</td><td style="padding:4px 6px;text-align:right;"><button class="btn btn-ghost btn-sm" onclick="qcdRcClear()">Clear</button></td></tr>';
+}
+function qcdRcSearch(){ const g=id=>{ const e=document.getElementById(id); return e?e.value:''; }; _qcd.rcQ={mat:g('qcdRcQMat'),po:g('qcdRcQPo'),pos:g('qcdRcQPos')}; const b=document.getElementById('qcdRcBody'); if(b&&_qcd.rc) b.innerHTML=_qcdRcRows(_qcd.rc); }
+function qcdRcSort(k){
+  const so=_qcd.rcSort||{}; _qcd.rcSort=(so.k===k)?(so.d>0?{k,d:-1}:{k:null,d:1}):{k,d:1};
+  ['sl','name','uom','qty','low','high','last','po','net','pct','pos','imp'].forEach(c=>{ const e=document.getElementById('qcdRcAr_'+c); if(e) e.textContent=(_qcd.rcSort.k===c?(_qcd.rcSort.d>0?'▲':'▼'):'↕'); });
+  const b=document.getElementById('qcdRcBody'); if(b&&_qcd.rc) b.innerHTML=_qcdRcRows(_qcd.rc);
+}
+function qcdRcClear(){ _qcd.rcQ={mat:'',po:'',pos:''}; _qcd.rcSort={k:null,d:1}; const h=document.getElementById('qcdRcThead'); if(h) h.innerHTML=_qcdRcThead(); const b=document.getElementById('qcdRcBody'); if(b&&_qcd.rc) b.innerHTML=_qcdRcRows(_qcd.rc); }
+
+// The report: one data set, two renderings. Negotiation order = biggest rupee excess over the last PO first.
+function _qcdRcReport(s,rc){
+  const k=rc.k, r2=n=>Math.round(num(n)*100)/100;
+  const cmpRows=rc.rows.filter(r=>r.kind==='up'||r.kind==='down'||r.kind==='same');
+  const ups=cmpRows.filter(r=>r.kind==='up').slice().sort((a,b)=>b.imp-a.imp);
+  const downs=cmpRows.filter(r=>r.kind==='down').slice().sort((a,b)=>a.imp-b.imp);
+  const excess=ups.reduce((a,r)=>a+r.imp,0), lower=downs.reduce((a,r)=>a-r.imp,0);
+  let cum=0, firstN=0; const act={};
+  ups.forEach((r,i)=>{ const before=cum; cum+=r.imp; r._rank=i+1; r._cum=excess>0?cum/excess*100:0; const first=(excess>0&&before<excess*0.8); if(first) firstN++; act[r.sl]=first?'Negotiate First':'Negotiate'; });
+  rc.rows.forEach(r=>{ if(!act[r.sl]) act[r.sl]=r.kind==='unit'?'Check Unit':r.kind==='none'?'No History':'Accept'; });
+  const toLow=cmpRows.reduce((a,r)=>a+Math.max(0,(r.cnet-num(r.h.low))*r.cqty),0);
+  const d=k.cQ-k.cL, nc=Math.max(0,k.qT-k.cQ);
+  const line=r=>{ const h=r.h||{}, c=(r.kind==='up'||r.kind==='down'||r.kind==='same');
+    return {sl:r.sl,code:r.code,name:r.name,desc:r.desc,uom:c&&r.mism?(h.last_uom||''):(r.uom||''),qty:c?r2(r.cqty):num(r.qty),low:r.h?num(h.low):null,high:r.h?num(h.high):null,last:r.h?num(h.last_rate):null,
+      lastVendor:h.last_vendor||'',lastPo:h.last_po||'',lastDate:_qcdDmy(h.last_po_date),quote:c?num(r.cnet):num(r.net),pct:c?r2(r.pct):null,imp:c?r2(r.imp):null,pos:_qcdRcPosText(r),kind:r.kind,action:act[r.sl],
+      rank:r._rank||null,cum:r._rank?r2(r._cum):null,amount:r2(r.amount),toLow:c?r2(Math.max(0,(r.cnet-num(h.low))*r.cqty)):null,factor:c&&r.mism?r.f:null,quoteUom:r.uom||''}; };
+  const findings=[];
+  if(k.n){
+    findings.push('On the '+_qcdPl(k.n,'compared item')+' the quote is '+(d>0.005?'costlier':'cheaper')+' than last PO rates by Rs. '+_qcdF2(Math.abs(d))+' ('+Math.abs(d/k.cL*100).toFixed(1)+' %).');
+    if(ups.length) findings.push(_qcdPl(ups.length,'item')+(ups.length===1?' is':' are')+' quoted above the last PO rate, together Rs. '+_qcdF2(excess)+' over. The top '+firstN+' carry '+(excess>0?(ups.slice(0,firstN).reduce((a,r)=>a+r.imp,0)/excess*100).toFixed(0):'0')+' % of that excess.');
+    if(ups.length) findings.push('Bringing '+(ups.length===1?'that item':'those '+ups.length+' items')+' to last PO rates saves Rs. '+_qcdF2(excess)+'. Bringing every compared item to its lowest PO rate saves Rs. '+_qcdF2(toLow)+'.');
+    if(downs.length) findings.push(_qcdPl(downs.length,'item')+(downs.length===1?' is':' are')+' quoted below the last PO rate, together Rs. '+_qcdF2(lower)+' lower. '+(downs.length===1?'It':'These')+' can be accepted as quoted.');
+  } else findings.push('No item on this quote could be compared with PO history yet.');
+  if(nc>0.5) findings.push('Rs. '+_qcdF2(nc)+' of the quote is not compared: '+[k.none?_qcdPl(k.none,'item')+' with no PO history':'',k.unit?_qcdPl(k.unit,'item')+' with the unit not confirmed':'',k.unmapped?_qcdPl(k.unmapped,'quote line')+' not mapped to a material':''].filter(Boolean).join(', ')+'.');
+  return {vendor:s.vendor_name||'',gstin:s.vendor_gstin||'',ref:s.quote_ref||'',date:_qcdDmy(s.quote_date),doc:s.doc_kind||'',project:(typeof COMPANY!=='undefined'&&COMPANY.projectName)||'',company:(typeof COMPANY!=='undefined'&&COMPANY.name)||'',
+    by:(typeof state!=='undefined'&&state.userName)||'',on:_qcdDmy(new Date().toISOString().slice(0,10)),basis:'Approved POs of this project. Rates net of discount, excluding GST.',
+    sum:{quoteTotal:r2(k.qT),lines:k.lines,compared:k.n,items:rc.rows.length,cQ:r2(k.cQ),cL:r2(k.cL),diff:r2(d),pct:k.cL>0?r2(d/k.cL*100):0,notCompared:r2(nc),excess:r2(excess),lower:r2(lower),toLow:r2(toLow),above:ups.length,below:downs.length,same:k.same,none:k.none,unit:k.unit,unmapped:k.unmapped,firstN},
+    findings,nego:ups.map(line),all:rc.rows.map(line),
+    quoteLines:(s.lines||[]).map(l=>{ const m=l.match||{}; return {sno:l.sno,desc:l.desc,code:m.kind==='ok'?m.code:'',name:m.name||'',match:m.kind==='ok'?'Matched':m.kind==='verify'?'Verify':'Not Mapped',qty:num(l.qty),uom:l.uom||'',list:num(l.list),disc:num(l.disc),net:num(l.net),gst:num(l.gst),amount:num(l.amount)}; })};
+}
+const _QCD_FILL={'Negotiate First':'F8C9C2','Negotiate':'FDE7E4','Accept':'E3F4E6','No History':'EEF1F6','Check Unit':'FFF1D6'};
+function _qcdRcXlsxBuild(ExcelJS,rep){
+  const wb=new ExcelJS.Workbook(); wb.creator='Penguin Suite'; wb.created=new Date();
+  const NAVY='FF132B54', INR='[>=10000000]##\\,##\\,##\\,##0.00;[>=100000]##\\,##\\,##0.00;##,##0.00', thin={style:'thin',color:{argb:'FFCFD7E3'}}, box={top:thin,left:thin,bottom:thin,right:thin};
+  const fill=hex=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+hex}});
+  const head=(ws,rowNo,labels)=>{ const row=ws.getRow(rowNo); labels.forEach((l,i)=>{ const c=row.getCell(i+1); c.value=l; c.font={bold:true,color:{argb:'FFFFFFFF'},size:10}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:NAVY}}; c.alignment={vertical:'middle',horizontal:i&&typeof l==='string'&&/qty|rate|low|high|last$|quote|%|impact|saving|amount|value/i.test(l)?'right':'left',wrapText:true}; c.border=box; }); row.height=30; };
+  const title=(ws,text,span)=>{ ws.mergeCells(1,1,1,span); const c=ws.getCell(1,1); c.value=text; c.font={bold:true,size:16,color:{argb:'FFFFFFFF'}}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:NAVY}}; c.alignment={vertical:'middle',indent:1}; ws.getRow(1).height=32; };
+  const s=rep.sum;
+  // ── Sheet 1 · Report ──
+  const w1=wb.addWorksheet('Report',{views:[{showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  w1.columns=[6,42,9,12,13,13,13,11,15,11,15,17].map(w=>({width:w}));
+  title(w1,'Rate Check Report',12);
+  const meta=[['Vendor',rep.vendor,'Quote Ref',rep.ref],['Vendor GSTIN',rep.gstin,'Quote Date',rep.date],['Project',rep.project,'Prepared By',rep.by+' · '+rep.on],['Rate Basis',rep.basis,'','']];
+  meta.forEach((m,i)=>{ const rt=(k,v)=>({richText:[{text:k+'   ',font:{size:9,color:{argb:'FF55657D'}}},{text:String(v||''),font:{bold:true,size:10,color:{argb:NAVY}}}]});
+    w1.mergeCells(3+i,1,3+i,6); w1.getCell(3+i,1).value=rt(m[0],m[1]); if(m[2]){ w1.mergeCells(3+i,7,3+i,12); w1.getCell(3+i,7).value=rt(m[2],m[3]); } });
+  const tiles=[['Quote Total (Basic)',s.quoteTotal,s.lines+' lines on the quote'],['Compared Items',s.compared+' of '+s.items,'Confirmed, matched, with PO history'],['Quote Value, Compared Items',s.cQ,''],['Last PO Value, Compared Items',s.cL,'Same quantities at last PO rates'],[s.diff>0.005?'Excess Over Last PO':'Discount Vs Last PO',Math.abs(s.diff),Math.abs(s.pct).toFixed(1)+' %'],['Not Compared',s.notCompared,[s.none?'No history '+s.none:'',s.unit?'Check unit '+s.unit:'',s.unmapped?'Not mapped '+s.unmapped+' lines':''].filter(Boolean).join(' · ')]];
+  tiles.forEach((t,i)=>{ const c0=1+i*2, c1=c0+1; [8,9,10].forEach(rn=>w1.mergeCells(rn,c0,rn,c1));
+    const a=w1.getCell(8,c0), b=w1.getCell(9,c0), c=w1.getCell(10,c0); a.value=t[0]; b.value=t[1]; c.value=t[2];
+    a.font={bold:true,size:8,color:{argb:'FF55657D'}}; b.font={bold:true,size:13,color:{argb:i===4?(s.diff>0.005?'FF991B1B':'FF166534'):'FF132B54'}}; if(typeof t[1]==='number') b.numFmt=INR; b.alignment={horizontal:'left'}; c.font={size:8,color:{argb:'FF55657D'}};
+    [8,9,10].forEach(rn=>{ [c0,c1].forEach(cc=>{ const x=w1.getCell(rn,cc); x.fill=fill('F3F5F9'); x.border={top:rn===8?thin:undefined,bottom:rn===10?thin:undefined,left:cc===c0?thin:undefined,right:cc===c1?thin:undefined}; }); }); });
+  let rn=12; w1.getCell(rn,1).value='Key Findings'; w1.getCell(rn,1).font={bold:true,size:12,color:{argb:NAVY}}; rn++;
+  rep.findings.forEach(f=>{ w1.mergeCells(rn,1,rn,12); const c=w1.getCell(rn,1); c.value='•  '+f; c.alignment={wrapText:true,vertical:'top'}; c.font={size:10}; w1.getRow(rn).height=f.length>150?30:17; rn++; });
+  rn++; w1.getCell(rn,1).value='Items To Negotiate — Largest Excess First'; w1.getCell(rn,1).font={bold:true,size:12,color:{argb:NAVY}}; rn++;
+  head(w1,rn,['Rank','Material','UOM','Qty','Quoted Rate','Last PO Rate','Lowest PO Rate','Vs Last %','Excess Over Last (₹)','Cumulative %','Saving At Lowest (₹)','Action']); rn++;
+  if(!rep.nego.length){ w1.mergeCells(rn,1,rn,12); w1.getCell(rn,1).value='No item is quoted above its last PO rate.'; rn++; }
+  rep.nego.forEach(x=>{ const r=w1.getRow(rn); [x.rank,x.name,x.uom,x.qty,x.quote,x.last,x.low,x.pct/100,x.imp,x.cum/100,x.toLow,x.action].forEach((v,i)=>{ const c=r.getCell(i+1); c.value=v; c.border=box; c.fill=fill(_QCD_FILL[x.action]); c.font={size:10,bold:i===8||i===11};
+      if(i===3) c.numFmt='#,##0.###'; if([4,5,6,8,10].includes(i)) c.numFmt=INR; if(i===7||i===9) c.numFmt='0.0%'; if(i===1) c.alignment={wrapText:true}; }); rn++; });
+  if(rep.nego.length){ const r=w1.getRow(rn); r.getCell(2).value='Total'; r.getCell(9).value=s.excess; r.getCell(11).value=rep.nego.reduce((a,x)=>a+num(x.toLow),0); [2,9,11].forEach(c=>{ r.getCell(c).font={bold:true}; r.getCell(c).numFmt=INR; }); for(let c=1;c<=12;c++){ r.getCell(c).border=box; r.getCell(c).fill=fill('E4EAF3'); } rn++; }
+  rn++; w1.getCell(rn,1).value='Colour Key'; w1.getCell(rn,1).font={bold:true,size:10,color:{argb:'FF55657D'}}; rn++;
+  [['Negotiate First','Above last PO; among the items that carry 80 % of the excess'],['Negotiate','Above last PO'],['Accept','At or below last PO'],['No History','Never bought on an approved PO in this project'],['Check Unit','Quote unit differs from the PO unit and is not confirmed']].forEach(kv=>{ w1.mergeCells(rn,1,rn,2); w1.mergeCells(rn,3,rn,12); const a=w1.getCell(rn,1); a.value=kv[0]; a.fill=fill(_QCD_FILL[kv[0]]); a.font={bold:true,size:9}; a.border=box; w1.getCell(rn,3).value=kv[1]; w1.getCell(rn,3).font={size:9}; rn++; });
+  // ── Sheet 2 · Rate Comparison ──
+  const w2=wb.addWorksheet('Rate Comparison',{views:[{state:'frozen',ySplit:3,xSplit:3,showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  w2.columns=[5,11,40,36,8,11,11,11,11,12,10,14,14,30,24,12].map(w=>({width:w}));
+  title(w2,'Rate Comparison — '+rep.vendor+(rep.ref?' · '+rep.ref:''),16);
+  head(w2,3,['Sl','Material Code','Material','Quote Description','UOM','Qty','Lowest PO Rate','Highest PO Rate','Last PO Rate','Quoted Rate','Vs Last %','Impact (₹)','Action','Last PO Vendor','Last PO','Last PO Date']);
+  rep.all.forEach((x,i)=>{ const r=w2.getRow(4+i); [x.sl,x.code,x.name,x.desc,x.uom,x.qty,x.low,x.high,x.last,x.quote,x.pct==null?null:x.pct/100,x.imp,x.action,x.lastVendor,x.lastPo,x.lastDate].forEach((v,ci)=>{ const c=r.getCell(ci+1); c.value=v; c.border=box; c.fill=fill(_QCD_FILL[x.action]); c.font={size:10,bold:ci===9||ci===12,color:{argb:(ci===10||ci===11)&&x.imp!=null?(x.imp>0?'FF991B1B':x.imp<0?'FF166534':'FF132B54'):'FF132B54'}};
+      if(ci===5) c.numFmt='#,##0.###'; if([6,7,8,9,11].includes(ci)) c.numFmt=INR; if(ci===10) c.numFmt='+0.0%;-0.0%;0.0%'; if(ci===2||ci===3||ci===13) c.alignment={wrapText:true,vertical:'top'}; }); });
+  const last2=3+rep.all.length; if(rep.all.length) w2.autoFilter={from:{row:3,column:1},to:{row:last2,column:16}};
+  const tr=w2.getRow(last2+1); tr.getCell(3).value='Net Difference On Compared Items'; tr.getCell(12).value=s.diff; tr.getCell(12).numFmt=INR; [3,12].forEach(c=>{ tr.getCell(c).font={bold:true}; });
+  // ── Sheet 3 · Quote Lines ──
+  const w3=wb.addWorksheet('Quote Lines',{views:[{state:'frozen',ySplit:3,showGridLines:false}]});
+  w3.columns=[5,46,12,40,12,11,8,12,9,12,8,15].map(w=>({width:w}));
+  title(w3,'Quote As Read — '+rep.vendor+(rep.ref?' · '+rep.ref:''),12);
+  head(w3,3,['Sl','Quote Description','Material Code','Material Master','Match','Qty','UOM','List Rate','Disc %','Net Rate','GST %','Amount']);
+  rep.quoteLines.forEach((l,i)=>{ const r=w3.getRow(4+i); [l.sno,l.desc,l.code,l.name,l.match,l.qty,l.uom,l.list,l.disc,l.net,l.gst,l.amount].forEach((v,ci)=>{ const c=r.getCell(ci+1); c.value=v; c.border=box; c.font={size:10}; if(l.match!=='Matched') c.fill=fill(l.match==='Verify'?'FFF1D6':'FDE7E4'); if(ci===5) c.numFmt='#,##0.###'; if([7,9,11].includes(ci)) c.numFmt=INR; }); });
+  const t3=w3.getRow(4+rep.quoteLines.length); t3.getCell(2).value='Total'; t3.getCell(12).value=s.quoteTotal; t3.getCell(12).numFmt=INR; [2,12].forEach(c=>{ t3.getCell(c).font={bold:true}; });
+  return wb;
+}
+function _qcdRcPdfBuild(JsPDF,rep){
+  const doc=new JsPDF({orientation:'landscape',unit:'mm',format:'a4'}); const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), M=10, s=rep.sum;
+  const NAVY=[19,43,84], MUT=[85,101,125], RED=[153,27,27], GRN=[22,101,52];
+  const rgb=hex=>[parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16)];
+  const f2=n=>n==null?'-':_qcdF2(n), pc=n=>n==null?'-':(n>0?'+':'')+num(n).toFixed(1)+' %', sg=n=>n==null?'-':(n>0?'+':n<0?'-':'')+_qcdF2(Math.abs(n));
+  doc.setFillColor.apply(doc,NAVY); doc.rect(0,0,W,16,'F'); doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text('Rate Check Report',M,10.5);
+  doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.text([rep.company,rep.project].filter(Boolean).join(' - '),W-M,10.5,{align:'right'});
+  let y=23; doc.setTextColor.apply(doc,NAVY);
+  const kv=(x,yy,k,v)=>{ doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc,MUT); doc.text(String(k).toUpperCase(),x,yy); doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor.apply(doc,NAVY); doc.text(String(v||'-'),x,yy+4.6); };
+  kv(M,y,'Vendor',rep.vendor); kv(M+95,y,'Vendor GSTIN',rep.gstin); kv(M+150,y,'Quote Ref',rep.ref); kv(M+210,y,'Quote Date',rep.date); y+=11;
+  kv(M,y,'Rate Basis',rep.basis); kv(M+150,y,'Prepared By',rep.by); kv(M+210,y,'Prepared On',rep.on); y+=12;
+  const tiles=[['Quote Total (Basic)','Rs. '+f2(s.quoteTotal),s.lines+' lines on the quote',NAVY],['Compared Items',s.compared+' of '+s.items,'Confirmed, matched, with PO history',NAVY],['Quote Value, Compared','Rs. '+f2(s.cQ),'',NAVY],['Last PO Value, Compared','Rs. '+f2(s.cL),'Same quantities at last PO rates',NAVY],[s.diff>0.005?'Excess Over Last PO':'Discount Vs Last PO','Rs. '+f2(Math.abs(s.diff)),Math.abs(s.pct).toFixed(1)+' % '+(s.diff>0.005?'costlier':'cheaper'),s.diff>0.005?RED:GRN],['Not Compared','Rs. '+f2(s.notCompared),[s.none?'No history '+s.none:'',s.unit?'Check unit '+s.unit:'',s.unmapped?'Not mapped '+s.unmapped:''].filter(Boolean).join(' · '),NAVY]];
+  const tw=(W-2*M-5*3)/6; tiles.forEach((t,i)=>{ const x=M+i*(tw+3); doc.setFillColor(243,245,249); doc.setDrawColor(207,215,227); doc.roundedRect(x,y,tw,17,1.5,1.5,'FD');
+    doc.setFont('helvetica','bold'); doc.setFontSize(6.5); doc.setTextColor.apply(doc,MUT); doc.text(t[0].toUpperCase(),x+2.5,y+4.5); doc.setFontSize(11); doc.setTextColor.apply(doc,t[3]); doc.text(t[1],x+2.5,y+10.3); doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor.apply(doc,MUT); doc.text(t[2]||'',x+2.5,y+14.6); });
+  y+=24; doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor.apply(doc,NAVY); doc.text('Key Findings',M,y); y+=5;
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); rep.findings.forEach(f=>{ const ls=doc.splitTextToSize(f,W-2*M-5); doc.text('-',M,y); doc.text(ls,M+4,y); y+=ls.length*4.3+0.8; });
+  y+=3; doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.text('Items To Negotiate - Largest Excess First',M,y); y+=2;
+  const base={theme:'grid',margin:{left:M,right:M,bottom:12},styles:{font:'helvetica',fontSize:7.5,cellPadding:1.4,textColor:NAVY,lineColor:[207,215,227],lineWidth:0.1,overflow:'linebreak'},headStyles:{fillColor:NAVY,textColor:255,fontStyle:'bold',fontSize:7.5,halign:'left'}};
+  doc.autoTable(Object.assign({},base,{startY:y,head:[['Rank','Material','UOM','Qty','Quoted Rate','Last PO Rate','Lowest PO Rate','Vs Last','Excess Over Last (Rs.)','Cumulative','Saving At Lowest (Rs.)','Action']],
+    body:rep.nego.length?rep.nego.map(x=>[x.rank,x.name,x.uom,_qcdQty(x.qty),f2(x.quote),f2(x.last),f2(x.low),pc(x.pct),f2(x.imp),num(x.cum).toFixed(0)+' %',f2(x.toLow),x.action]):[[{content:'No item is quoted above its last PO rate.',colSpan:12}]],
+    foot:rep.nego.length?[['','Total','','','','','','',f2(s.excess),'',f2(rep.nego.reduce((a,x)=>a+num(x.toLow),0)),'']]:undefined,footStyles:{fillColor:[228,234,243],textColor:NAVY,fontStyle:'bold',halign:'right'},
+    columnStyles:{0:{cellWidth:10},1:{cellWidth:70},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right'},8:{halign:'right',fontStyle:'bold'},9:{halign:'right'},10:{halign:'right'},11:{fontStyle:'bold'}},
+    didParseCell:d=>{ if(d.section==='head'&&d.column.index>=3&&d.column.index<=10) d.cell.styles.halign='right'; if(d.section==='body'&&rep.nego.length){ const x=rep.nego[d.row.index]; if(x) d.cell.styles.fillColor=rgb(_QCD_FILL[x.action]); } }}));
+  doc.addPage(); doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor.apply(doc,NAVY); doc.text('Rate Comparison - All Items',M,13);
+  const keys=['Negotiate First','Negotiate','Accept','No History','Check Unit']; let kx=W-M; doc.setFontSize(7); doc.setFont('helvetica','normal');
+  keys.slice().reverse().forEach(kn=>{ const w=doc.getTextWidth(kn)+5; kx-=w; doc.setFillColor.apply(doc,rgb(_QCD_FILL[kn])); doc.setDrawColor(207,215,227); doc.rect(kx,9.6,w-1.5,4.6,'FD'); doc.text(kn,kx+1.7,12.9); });
+  doc.autoTable(Object.assign({},base,{startY:17,head:[['Sl','Material','UOM','Qty','Lowest','Highest','Last','Last PO','Quoted','Vs Last','Impact (Rs.)','Action']],
+    body:rep.all.map(x=>[x.sl,x.name+'\n'+x.desc,x.uom,_qcdQty(x.qty),f2(x.low),f2(x.high),f2(x.last),x.lastVendor?(x.lastVendor+'\n'+x.lastPo+' · '+x.lastDate):'-',f2(x.quote),pc(x.pct),sg(x.imp),x.action]),
+    columnStyles:{0:{cellWidth:8},1:{cellWidth:62},2:{cellWidth:13},3:{halign:'right',cellWidth:17},4:{halign:'right',cellWidth:18},5:{halign:'right',cellWidth:18},6:{halign:'right',cellWidth:18},7:{cellWidth:44,fontSize:6.5},8:{halign:'right',fontStyle:'bold',cellWidth:19},9:{halign:'right',cellWidth:15},10:{halign:'right',cellWidth:21},11:{fontStyle:'bold'}},
+    didParseCell:d=>{ if(d.section==='head'&&[3,4,5,6,8,9,10].includes(d.column.index)) d.cell.styles.halign='right'; if(d.section!=='body') return; const x=rep.all[d.row.index]; if(!x) return; d.cell.styles.fillColor=rgb(_QCD_FILL[x.action]); if((d.column.index===9||d.column.index===10)&&x.imp!=null) d.cell.styles.textColor=x.imp>0?RED:x.imp<0?GRN:NAVY; }}));
+  const n=doc.internal.getNumberOfPages(); for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor.apply(doc,MUT); doc.text('Penguin Suite - Rate Check - '+rep.vendor+(rep.ref?' - '+rep.ref:''),M,H-5); doc.text('Page '+i+' of '+n,W-M,H-5,{align:'right'}); }
+  return doc;
+}
+function _qcdRcRepNow(){ const s=_qcd.scan, rc=_qcd.rc; if(!s||!rc){ toast('Open A Rate Check First','error'); return null; } return _qcdRcReport(s,rc); }
+async function qcdRcExcel(){
+  const rep=_qcdRcRepNow(); if(!rep) return;
+  if(typeof ExcelJS==='undefined'){ toast('Excel Library Not Loaded — Check The Connection And Reload','error',6000); return; }
+  try{ const buf=await _qcdRcXlsxBuild(ExcelJS,rep).xlsx.writeBuffer(); const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const a=document.createElement('a'); a.href=url; a.download=_qcdFile('Rate_Check_Report_'+(rep.vendor||'Vendor')+'_'+(rep.ref||''))+'.xlsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }catch(e){ console.error(e); toast('Could Not Build The Excel Report: '+(e.message||e),'error',7000); }
+}
+function qcdRcPdf(){
+  const rep=_qcdRcRepNow(); if(!rep) return;
+  const J=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF; if(!J){ toast('PDF Library Not Loaded — Check The Connection And Reload','error',6000); return; }
+  try{ _qcdRcPdfBuild(J,rep).save(_qcdFile('Rate_Check_Report_'+(rep.vendor||'Vendor')+'_'+(rep.ref||''))+'.pdf'); }
+  catch(e){ console.error(e); toast('Could Not Build The PDF Report: '+(e.message||e),'error',7000); }
 }
 // ═══ end v219 · M113 ══════════════════════════════════════════════════════════════════════════════
 

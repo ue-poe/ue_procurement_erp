@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Penguin Suite v218</title>
+<title>Penguin Suite v219</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -142,6 +142,7 @@ td input, td select { padding: 5px 6px; background: var(--input-bg); color: var(
 .status.short-closed { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
 .status.cancelled { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 .status.pending-approval { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+.status.saved { background: #eef1f6; color: #3d4d66; border: 1px solid #c5cedb; }   /* v219 */
 .status.approved { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
 .status.rejected { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 .status.rejected-correction { background: #fff7ed; color: #92400e; border: 1px solid #fcd34d; }
@@ -4820,14 +4821,19 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
       </div>
     </div>
     <!-- QC List -->
+    <!-- v219 · M113: direct comparison / scan review / rate check work area -->
+    <div id="qcdCard" class="card" style="display:none;margin-top:12px;"></div>
+    <input type="file" id="qcdFile" accept="application/pdf,image/*" style="display:none;" onchange="qcdFileChosen(this)">
+    <div class="typeahead-results" id="qcdMatRes"></div>
     <div id="qcListCard" class="card" style="margin-top:12px;">
-      <h3>Quote Comparisons</h3>
+      <h3>Quote Comparisons<span style="float:right;display:flex;gap:8px;margin-top:-4px;"><button class="btn btn-ghost btn-sm" onclick="qcdScanStart('check',null)">Scan Quote</button><button class="btn btn-primary btn-sm" onclick="qcdNew()">+ Direct Comparison</button></span></h3>
       <div id="qcLegendCard" style="border:1px solid var(--border);border-radius:6px;margin-bottom:14px;overflow:hidden;">
         <div onclick="toggleLegend('qcLegend')" style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;cursor:pointer;background:var(--input-bg);user-select:none;">
           <span style="font-size:12px;font-weight:600;color:var(--text-muted);letter-spacing:.03em;">STATUS REFERENCE</span>
           <span id="qcLegendChev" style="font-size:13px;color:var(--text-muted);transition:transform .2s;">&#9658;</span>
         </div>
         <div id="qcLegendBody" style="display:none;padding:12px 14px 14px;">
+          <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:5px;"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:#eef1f6;color:#3d4d66;white-space:nowrap;min-width:170px;text-align:center;flex-shrink:0;">Saved</span><span style="font-size:11px;color:var(--text-muted);padding-top:2px;">Direct Comparison Saved. Not Yet Sent For Approval.</span></div>
           <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:5px;"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:#fef9c3;color:#854d0e;white-space:nowrap;min-width:170px;text-align:center;flex-shrink:0;">Pending Approval</span><span style="font-size:11px;color:var(--text-muted);line-height:1.4;">Comparison submitted; awaiting PM approval</span></div>
           <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:5px;"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:#dcfce7;color:#166534;white-space:nowrap;min-width:170px;text-align:center;flex-shrink:0;">Approved</span><span style="font-size:11px;color:var(--text-muted);line-height:1.4;">Vendor approved; PO can be raised</span></div>
           <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:5px;"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:#ede9fe;color:#4c1d95;white-space:nowrap;min-width:170px;text-align:center;flex-shrink:0;">PO Raised</span><span style="font-size:11px;color:var(--text-muted);line-height:1.4;">PO raised against this comparison</span></div>
@@ -4836,8 +4842,18 @@ select.dash-set{border-color:#2563eb!important;background:#eff6ff!important;colo
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>QC Number</th><th>Date</th><th>RFQ Ref</th><th>Recommended Vendor</th><th>Prepared By</th><th>Status</th><th>Actions</th></tr><tr style="background:var(--input-bg);"><td style="padding:4px 6px;"><input id="qcF_number" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><div style="display:flex;gap:4px;align-items:center;"><input type="date" id="qcF_dateFrom" oninput="renderQCList()" style="flex:1;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><span style="font-size:10px;color:var(--text-muted);">&#8594;</span><input type="date" id="qcF_dateTo" oninput="renderQCList()" style="flex:1;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></div></td><td style="padding:4px 6px;"><input id="qcF_rfq" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><input id="qcF_vendor" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><input id="qcF_by" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><select id="qcF_status" onchange="renderQCList()" style="width:100%;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><option value="">All</option><option>Pending Approval</option><option>Approved</option><option>Rejected</option><option>PO Raised</option></select></td><td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('qcF_number','qcF_rfq','qcF_vendor','qcF_by','qcF_dateFrom','qcF_dateTo','qcF_status','renderQCList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td></tr></thead>
+          <thead><tr><th>QC Number</th><th>Date</th><th>Source</th><th>Recommended Vendor</th><th>Prepared By</th><th>Status</th><th>Actions</th></tr><tr style="background:var(--input-bg);"><td style="padding:4px 6px;"><input id="qcF_number" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><div style="display:flex;gap:4px;align-items:center;"><input type="date" id="qcF_dateFrom" oninput="renderQCList()" style="flex:1;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><span style="font-size:10px;color:var(--text-muted);">&#8594;</span><input type="date" id="qcF_dateTo" oninput="renderQCList()" style="flex:1;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></div></td><td style="padding:4px 6px;"><input id="qcF_rfq" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><input id="qcF_vendor" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><input id="qcF_by" placeholder="Filter&#8230;" oninput="renderQCList()" style="width:100%;padding:4px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></td><td style="padding:4px 6px;"><select id="qcF_status" onchange="renderQCList()" style="width:100%;padding:4px 5px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"><option value="">All</option><option>Saved</option><option>Pending Approval</option><option>Approved</option><option>Rejected</option><option>PO Raised</option></select></td><td style="padding:4px 6px;text-align:center;"><button onclick="clearColFilters('qcF_number','qcF_rfq','qcF_vendor','qcF_by','qcF_dateFrom','qcF_dateTo','qcF_status','renderQCList')" title="Clear" style="font-size:10px;padding:3px 8px;background:var(--input-bg);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;cursor:pointer;">&#10005; Clear</button></td></tr></thead>
           <tbody id="qc_listBody"><tr><td colspan="7" class="center muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <!-- v219 · M113: saved rate checks -->
+    <div id="qcdScansCard" class="card" style="margin-top:12px;">
+      <h3>Saved Rate Checks</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Scanned On</th><th>Vendor</th><th>Quote Ref</th><th>Quote Date</th><th class="num">Lines</th><th class="num">Basic Value</th><th>Scanned By</th><th>Actions</th></tr></thead>
+          <tbody id="qcdScansBody"><tr><td colspan="8" class="center muted">Loading…</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -26611,7 +26627,7 @@ async function newRFQQuote(rfqNum) {
     </tr>`).join('');
 
   openModal(`
-    <h3 style="margin-bottom:4px;">Add Quote — ${esc(rfqNum)}</h3>
+    <h3 style="margin-bottom:4px;">Add Quote — ${esc(rfqNum)}<button class="btn btn-ghost btn-sm" style="float:right;" onclick="qcdScanStart('rfq',null)">Scan Quote</button></h3>
     <div style="font-size:11px;color:var(--muted);margin-bottom:12px;">Quote Q${nextSno}</div>
     <div class="grid-2" style="margin-bottom:10px;">
       <div class="field"><label class="req">Vendor</label>
@@ -27441,6 +27457,481 @@ async function viewRFQ(rfqNum) {
 // ============================================================
 // QUOTE COMPARISON (QC)
 // ============================================================
+// ═══ v219 · M113 — Quote Comparison: direct path (no RFQ), scan quote, rate check ═══════════════════
+const _qcd={target:null,targetVi:null,scan:null,cmp:null,hist:{},busy:false,scans:[],rcFilter:'all',srFilter:'all',mtok:null,mtokN:-1};
+const _QCD_STOP=new Set(['astral','supreme','ashirvad','prince','finolex','new','thrd','threaded','selfit','ringfit','aquasafe','sch','make','brand','of','with','the','type','as']);
+const _QCD_SYN={collar:'socket',coupler:'socket',coupling:'socket',mta:'mabt',fta:'fabt',nahini:'nahani',nahni:'nahani',tees:'tee',elbows:'elbow',bends:'bend',pipes:'pipe'};
+function _qcdCan(){ if(!hasPerm('canCreateQC')){ toast('Only Procurement Can Do This','error'); return false; } return true; }
+function _qcdF2(n){ return (Math.round(num(n)*100)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function _qcdF0(n){ return Math.round(num(n)).toLocaleString('en-IN'); }
+function _qcdQty(n){ return num(n).toLocaleString('en-IN',{maximumFractionDigits:3}); }
+function _qcdSg(n,s){ return (n>0?'+':n<0?'−':'')+s; }
+function _qcdPill(txt,bg,fg){ return '<span style="display:inline-block;padding:2px 9px;border-radius:11px;font-size:11px;font-weight:600;white-space:nowrap;background:'+bg+';color:'+fg+';">'+esc(txt)+'</span>'; }
+function _qcdTile(label,val,fg){ return '<div style="flex:1 1 130px;border:1px solid var(--border);border-radius:8px;padding:8px 12px;"><div style="font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);">'+esc(label)+'</div><div style="font-size:15px;font-weight:700;'+(fg?'color:'+fg+';':'')+'">'+val+'</div></div>'; }
+function _qcdShow(html,keepScroll){
+  const c=document.getElementById('qcdCard'); if(!c) return; c.innerHTML=html; c.style.display='block';
+  ['qcListCard','qcdScansCard'].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display='none'; });
+  if(!keepScroll) c.scrollIntoView({block:'start'});
+}
+function qcdClose(){
+  const c=document.getElementById('qcdCard'); if(c){ c.style.display='none'; c.innerHTML=''; }
+  ['qcListCard','qcdScansCard'].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display='block'; });
+  _qcd.scan=null; _qcd.cmp=null; _qcd.target=null; _qcdHideTA();
+}
+function _qcdHideTA(){ const r=document.getElementById('qcdMatRes'); if(r){ r.classList.remove('show'); r.style.display='none'; } }
+
+// ── reading a quote ───────────────────────────────────────────────────────────────────────────────
+function qcdScanStart(target,vi){
+  if(!_qcdCan()) return;
+  if(_qcd.busy){ toast('Still Reading The Previous Document','warn'); return; }
+  if(target==='cmp'&&_qcd.cmp) _qcdCmpPull();
+  _qcd.target=target; _qcd.targetVi=(vi==null?null:vi);
+  const f=document.getElementById('qcdFile'); if(!f) return; f.value=''; f.click();
+}
+async function qcdFileChosen(inp){
+  const file=inp.files&&inp.files[0]; if(!file||_qcd.busy) return;
+  if(file.size>15*1024*1024){ toast('File Is Over 15 MB','error'); return; }
+  _qcd.busy=true; pbShow('Reading quote…');
+  try{
+    const s=await _qcdRead(file);
+    if(!s.lines.length){ toast('No Line Items Could Be Read From This Document','error',7000); return; }
+    await _qcdMatchAll(s);
+    if(_qcd.target==='rfq'){ _qcdFillRfq(s); return; }
+    _qcd.scan=s; _qcd.srFilter='all'; qcdRenderScan();
+  }catch(e){ console.error(e); toast('Could Not Read The Document: '+(e.message||String(e)),'error',8000); }
+  finally{ _qcd.busy=false; pbDone(); }
+}
+async function _qcdPdfText(pdf){
+  const lines=[]; let chars=0;
+  for(let i=1;i<=Math.min(pdf.numPages,12);i++){
+    const page=await pdf.getPage(i); const tc=await page.getTextContent(); const rows={};
+    tc.items.forEach(it=>{ const t=(it.str||'').trim(); if(!t) return; chars+=t.length; const y=Math.round(it.transform[5]/3)*3; (rows[y]=rows[y]||[]).push({x:it.transform[4],t}); });
+    Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{ lines.push(rows[y].sort((a,b)=>a.x-b.x).map(r=>r.t).join(' ')); });
+  }
+  return {lines,chars};
+}
+async function _qcdRead(file){
+  let parsed=null, route='none', model=null, usage=null, pages=1;
+  const mode=_scanMode();
+  if(_scanIsPdf(file)&&mode!=='model_only'){
+    await _scanLoadPdfJs();
+    const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise; pages=pdf.numPages;
+    const txt=await _qcdPdfText(pdf);
+    if(txt.chars>=200){ const r=_qcdParseText(txt.lines); if(r.lines.length){ parsed=r; route='pdf_text'; } }
+  }
+  if(!parsed){
+    if(_scanIsHeic(file)) throw new Error('HEIC photos cannot be read. Save the photo as JPG or PDF.');
+    if(mode==='in_system_only'){ const txt=await _scanOcr(file); parsed=_qcdParseText((txt&&txt.lines)||[]); route='ocr'; }
+    else { const r=await _scanCallModel(file); model=r.model||null; usage=r.usage||null; parsed=_qcdFromModel(r.data||{}); route='model'; }
+  }
+  parsed.filename=file.name; parsed.route=route; parsed.pages=pages;
+  try{ await sb.rpc('rpc_doc_scan_log',{p_project_id:pgsS.project.id,p_screen:'quote',p_doc_type:'quote',p_route:route,p_model:model,p_pages:pages,p_filename:file.name,p_usage:usage,p_confidence:null}); }catch(e){ console.warn('scan log',e); }
+  return parsed;
+}
+function _qcdVendorByGst(g){ g=_scanNormGst(g); if(!g) return null; return (state.masters.vendors||[]).find(v=>_mstOK(v)&&_scanNormGst(v['GSTIN'])===g)||null; }
+// One table row of a quote: [sl] description qty uom list-rate [disc %] [net rate] [gst %] amount
+function _qcdParseLine(l){
+  const toks=String(l||'').trim().split(/\s+/); if(toks.length<4) return null;
+  const nums=[]; toks.forEach((t,i)=>{ if(/^[\d,]+(\.\d+)?%?$/.test(t)&&/\d/.test(t)){ const n=_scanNum(t.replace('%','')); if(n!=null) nums.push({i,n,pct:/%$/.test(t)||toks[i+1]==='%'}); } });
+  let start=0;
+  if(nums.length&&nums[0].i===0&&/^\d{1,3}$/.test(toks[0])&&toks[1]&&!/^[\d,.]+%?$/.test(toks[1])){ start=1; nums.shift(); }
+  if(nums.length<3) return null;
+  const GST=[5,12,18,28]; let best=null;
+  for(let c=nums.length-1;c>=2&&!best;c--){ const amt=nums[c].n; if(amt<=0||nums[c].pct) continue;
+    for(let a=0;a<c-1&&!best;a++){ const q=nums[a].n; if(q<=0||nums[a].pct) continue;
+      for(let b=a+1;b<c&&!best;b++){ const r=nums[b].n; if(r<=0||nums[b].pct) continue;
+        const mids=nums.filter(x=>x.i>nums[b].i&&x.i<nums[c].i&&x.n>0&&x.n<100).map(x=>x.n);
+        const ds=[0].concat(mids), tol=Math.max(0.05,amt*0.002);
+        for(const d of ds){ const base=q*r*(1-d/100);
+          if(Math.abs(base-amt)<=tol){ best={a,b,c,d,g:null,basic:amt}; break; }
+          const g=mids.find(x=>x!==d&&GST.includes(x)&&Math.abs(base*(1+x/100)-amt)<=tol);
+          if(g!=null){ best={a,b,c,d,g,basic:Math.round(base*100)/100}; break; } } } } }
+  if(!best) return null;
+  const qT=nums[best.a], rT=nums[best.b], cT=nums[best.c];
+  const desc=toks.slice(start,qT.i).filter(t=>!/^\d{6,8}$/.test(t)).join(' ').trim();
+  if(desc.length<3||!/[A-Za-z]{2}/.test(desc)) return null;
+  const uomTok=toks[qT.i+1]||''; const uom=/^[A-Za-z.]{1,6}$/.test(uomTok)?uomTok.replace(/\.$/,''):'';
+  let gst=best.g; if(gst==null){ const gt=nums.find(x=>x.i>rT.i&&x.i<cT.i&&x.pct&&x.n!==best.d&&[0,5,12,18,28].includes(x.n)); gst=gt?gt.n:18; }
+  const calc=rT.n*(1-best.d/100); const printed=nums.find(x=>x.i>rT.i&&x.i<cT.i&&!x.pct&&Math.abs(x.n-calc)<=0.011);
+  const net=printed?printed.n:Math.round(best.basic/qT.n*10000)/10000;
+  return {desc,qty:qT.n,uom,list:rT.n,disc:best.d||0,net,gst,amount:best.basic};
+}
+function _qcdParseText(lines){
+  lines=(lines||[]).map(l=>String(l||'').trim()).filter(Boolean);
+  const all=lines.join('\n'), up=all.toUpperCase();
+  const org=(typeof COMPANY!=='undefined'&&COMPANY.gstin)?_scanNormGst(COMPANY.gstin):'';
+  const gst=[...new Set((up.match(_GSTIN_RE)||[]))].filter(g=>g!==org);
+  const find=(re)=>{ for(const l of lines){ const m=l.match(re); if(m) return m; } return null; };
+  const out={vendor_gstin:gst[0]||null,vendor_name:null,vendor_code:null,quote_ref:null,quote_date:null,doc_kind:null,doc_total:null,gst_total:null,grand_total:null,payment_terms:null,delivery:null,validity:null,lines:[]};
+  const vm=_qcdVendorByGst(out.vendor_gstin);
+  if(vm){ out.vendor_name=vm['Vendor Name']; out.vendor_code=vm['Vendor Code']||null; }
+  else { const m=find(/^for\s+([A-Za-z][A-Za-z0-9 &.,'()\/-]{3,60})$/i)||find(/a\/c\s*holder'?s?\s*name\s*[:\-]\s*(.{3,60})$/i); if(m) out.vendor_name=m[1].trim(); }
+  const qm=find(/(?:quotation|quote|proforma|estimate|offer|ref(?:erence)?)\s*(?:no|number|#)\.?\s*[:\-]?\s*([A-Z0-9][A-Z0-9\/\-._]{2,40})/i); if(qm) out.quote_ref=qm[1];
+  const dm=find(/(?:quotation|quote|proforma|estimate|offer)?\s*(?:date|dated|dt\.?)\s*[:\-]?\s*(\d{1,2}[-\/. ](?:[A-Za-z]{3,9}|\d{1,2})[-\/. ]\d{2,4})/i);
+  if(dm) out.quote_date=_scanDate(dm[1].replace(/([A-Za-z]{3})[A-Za-z]*/,'$1').replace(/ /g,'-'));
+  out.doc_kind=/proforma/i.test(all)?'Proforma Invoice':/quotation|quote/i.test(all)?'Quotation':/estimate/i.test(all)?'Estimate':null;
+  const term=(re)=>{ const m=find(re); const v=m&&m[1]?m[1].trim():''; return (v&&!/^[:\-]*$/.test(v)&&!/:/.test(v)&&!/\b(total|cgst|sgst|igst|rounded?)\b/i.test(v))?v:null; };
+  out.payment_terms=term(/payment\s*terms?\s*[:\-]\s*(.*)$/i); out.delivery=term(/delivery\s*[:\-]\s*(.*)$/i); out.validity=term(/validity\s*[:\-]\s*(.*)$/i);
+  lines.forEach(l=>{ if(/^(sub\s*)?total\b|^grand\s*total|^cgst|^sgst|^igst|^round/i.test(l)) return; const r=_qcdParseLine(l); if(r){ r.sno=out.lines.length+1; out.lines.push(r); } });
+  const tm=find(/total\s*amount\s*[:\-]?\s*(?:₹|rs\.?|inr)?\s*([\d,]+\.\d{2})/i)||find(/taxable\s*(?:value|amount)\s*[:\-]?\s*([\d,]+\.\d{2})/i); if(tm) out.doc_total=_scanNum(tm[1]);
+  const gm=find(/(?:total\s*value|grand\s*total|net\s*payable)\s*[:\-]?\s*(?:₹|rs\.?|inr)?\s*([\d,]+\.\d{2})/i); if(gm) out.grand_total=_scanNum(gm[1]);
+  return out;
+}
+function _qcdFromModel(d){
+  const v=d.vendor||{}, inv=d.invoice||{}, t=d.totals||{};
+  const out={vendor_gstin:v.gstin_norm||v.gstin||null,vendor_name:v.name||null,vendor_code:null,quote_ref:inv.number||null,quote_date:inv.date||null,doc_kind:null,doc_total:t.taxable_value||null,gst_total:null,grand_total:t.grand_total||null,payment_terms:null,delivery:null,validity:null,lines:[]};
+  const vm=_qcdVendorByGst(out.vendor_gstin); if(vm){ out.vendor_name=vm['Vendor Name']; out.vendor_code=vm['Vendor Code']||null; }
+  (d.lines||[]).forEach(l=>{ const qty=num(l.qty), list=num(l.rate), disc=num(l.discount_pct); if(!(qty>0)||!l.description) return;
+    const net=num(l.effective_rate)||Math.round(list*(1-disc/100)*10000)/10000; if(!(net>0)) return;
+    out.lines.push({sno:out.lines.length+1,desc:String(l.description),qty,uom:l.uom||'',list:list||net,disc,net,gst:num(t.tax_pct)||18,amount:Math.round(qty*net*100)/100}); });
+  return out;
+}
+
+// ── matching quote lines to the Material Master ───────────────────────────────────────────────────
+function _qcdNorm(s){
+  s=String(s||'').toLowerCase().replace(/(\d+)\s*mm\s*x\s*/g,'$1mm ').replace(/(\d+)\s*x\s*(\d+)\s*mm/g,'$1mm $2mm')
+    .replace(/sdr[\s-]*(\d+)/g,'sdr$1').replace(/(\d+)\s*deg(?:ree)?s?\b/g,'$1 degree').replace(/(\d+)\s*(?:mtrs?|mts?|metres?|meters?)\b/g,'$1m')
+    .replace(/(\d+)\s*kgs?\b/g,'$1kg').replace(/[^a-z0-9. ]+/g,' ');
+  return [...new Set(s.split(/\s+/).map(t=>t.replace(/^\.+|\.+$/g,'')).filter(t=>t&&!_QCD_STOP.has(t)).map(t=>_QCD_SYN[t]||t))];
+}
+function _qcdScore(qt,mt){
+  const dq=qt.filter(t=>/^\d+mm$/.test(t)), dm=mt.filter(t=>/^\d+mm$/.test(t));
+  if(dq.length&&dm.length&&(dq.length!==dm.length||dq.some(t=>!dm.includes(t)))) return 0;
+  const fam=['cpvc','upvc','pvc']; const fq=fam.find(f=>qt.includes(f)), fm=fam.find(f=>mt.includes(f)); if(fq&&fm&&fq!==fm) return 0;
+  const inter=qt.filter(t=>mt.includes(t)).length; return inter/(qt.length+mt.length-inter||1);
+}
+function _qcdMaster(){ const ms=puState.materials||[]; if(!_qcd.mtok||_qcd.mtokN!==ms.length){ _qcd.mtok=ms.map(m=>({m,t:_qcdNorm(m.material_name)})); _qcd.mtokN=ms.length; } return _qcd.mtok; }
+function _qcdMatByCode(code){ return (puState.materials||[]).find(m=>String(m.material_code)===String(code))||null; }
+async function _qcdMatchAll(s){
+  try{ await _scanLoadProfile(s.vendor_gstin); }catch(e){ console.warn('profile',e); }
+  const master=_qcdMaster();
+  s.lines.forEach(l=>{
+    l.match={kind:'none',code:null,name:'',uom:''};
+    const al=_scanAliasFor(l.desc); const ac=al&&(typeof al==='string'?al:al.material_code); const am=ac?_qcdMatByCode(ac):null;
+    if(am){ l.match={kind:'ok',code:am.material_code,name:am.material_name,uom:am.uom,learned:true}; return; }
+    const qt=_qcdNorm(l.desc); let best=null, bs=0;
+    master.forEach(x=>{ const sc=_qcdScore(qt,x.t); if(sc>bs){ bs=sc; best=x.m; } });
+    if(best&&bs>=0.4) l.match={kind:bs>=0.72?'ok':'verify',code:best.material_code,name:best.material_name,uom:best.uom,score:bs};
+  });
+}
+// Lines that count downstream: mapped and confirmed, the same material merged into one line (qty summed).
+function _qcdEff(s){
+  const by={}, out=[];
+  (s.lines||[]).forEach(l=>{ const m=l.match; if(!m||m.kind!=='ok'||!m.code) return;
+    let e=by[m.code]; if(!e){ e=by[m.code]={code:m.code,name:m.name,muom:m.uom,uom:l.uom,desc:l.desc,qty:0,amount:0,list:l.list,disc:l.disc,gst:l.gst}; out.push(e); }
+    e.qty+=num(l.qty); e.amount+=num(l.amount); });
+  out.forEach(e=>{ e.net=e.qty>0?Math.round(e.amount/e.qty*10000)/10000:0; });
+  return out;
+}
+async function _qcdHist(codes){
+  codes=[...new Set((codes||[]).filter(Boolean).map(String))]; if(!codes.length) return _qcd.hist;
+  const {data,error}=await sb.rpc('rpc_material_rate_history',{p_material_codes:codes});
+  if(error){ console.warn('rate history',error.message); toast('Rate History Could Not Be Loaded: '+error.message,'error',6000); return _qcd.hist; }
+  codes.forEach(c=>{ _qcd.hist[c]=null; }); (data||[]).forEach(h=>{ _qcd.hist[h.material_code]=h; });
+  return _qcd.hist;
+}
+async function _qcdLearn(s){
+  try{ if(!s||!s.vendor_gstin) return;
+    const pairs=(s.lines||[]).filter(l=>l.match&&l.match.kind==='ok'&&l.match.code&&!l.match.learned).map(l=>({desc_norm:_scanDescKey(l.desc),material_code:l.match.code,material_name:l.match.name,uom:l.match.uom,inv_uom:l.uom||null}));
+    if(!pairs.length) return;
+    const {error}=await sb.rpc('rpc_vendor_profile_learn',{p_gstin:s.vendor_gstin,p_vendor_name:s.vendor_name||null,p_pairs:pairs,p_uoms:[],p_parser:s.route||null,p_user:state.userName});
+    if(error) console.warn('profile learn',error.message);
+  }catch(e){ console.warn('profile learn',e); }
+}
+
+// ── Scan Review ───────────────────────────────────────────────────────────────────────────────────
+function _qcdSrStats(s){
+  const c={ok:0,verify:0,none:0,dup:0}, seen={}; let total=0;
+  s.lines.forEach(l=>{ total+=num(l.amount); const m=l.match||{kind:'none'}; l._dup=null;
+    if(m.kind==='ok'&&m.code){ if(seen[m.code]){ l._dup=seen[m.code]; c.dup++; } else seen[m.code]=l.sno; }
+    c[m.kind]++; });
+  return {c,total};
+}
+function _qcdSrRows(s){
+  const f=_qcd.srFilter;
+  return s.lines.map((l,i)=>{ const m=l.match||{kind:'none'};
+    if(f==='verify'&&m.kind!=='verify') return ''; if(f==='none'&&m.kind!=='none') return ''; if(f==='dup'&&!l._dup) return '';
+    const chip=l._dup?_qcdPill('Duplicate Of '+l._dup,'#e2ecfb','#1b4a9c'):m.kind==='ok'?_qcdPill('Matched','#dcfce7','#166534'):m.kind==='verify'?_qcdPill('Verify','#fef3c7','#7a4b00'):_qcdPill('Not Mapped','#fee2e2','#991b1b');
+    return '<tr><td>'+l.sno+'</td><td style="font-size:11px;">'+esc(l.desc)+'</td>'
+      +'<td><div style="display:flex;gap:6px;align-items:center;"><input id="qcdSrMat_'+i+'" value="'+esc(m.name||'')+'" placeholder="Search Material…" autocomplete="off" style="flex:1;min-width:0;font-size:11px;" oninput="qcdMatTA(\'sr\','+i+')" onfocus="this.select()">'
+      +(m.kind==='verify'?'<button class="btn btn-ghost btn-sm" onclick="qcdSrConfirm('+i+')">Confirm</button>':'')
+      +(m.kind!=='none'?'<button class="btn btn-ghost btn-sm" title="Clear" onclick="qcdSrClear('+i+')">✕</button>':'')+'</div></td>'
+      +'<td>'+chip+'</td><td class="num">'+_qcdQty(l.qty)+'</td><td class="c">'+esc(l.uom||'')+'</td><td class="num">'+_qcdF2(l.list)+'</td><td class="num">'+(l.disc?l.disc+' %':'—')+'</td><td class="num" style="font-weight:600;">'+_qcdF2(l.net)+'</td><td class="num">'+_qcdF2(l.amount)+'</td></tr>';
+  }).join('')||'<tr><td colspan="10" class="center muted">No Lines.</td></tr>';
+}
+function _qcdSrHead(s){
+  const st=_qcdSrStats(s), c=st.c; const chk=s.doc_total!=null?(Math.abs(st.total-s.doc_total)<1?_qcdPill('Matches','#dcfce7','#166534'):_qcdPill('Mismatch','#fee2e2','#991b1b')):'';
+  const chip=(k,label,n)=>'<button class="btn btn-sm '+(_qcd.srFilter===k?'btn-primary':'btn-ghost')+'" onclick="qcdSrFilter(\''+k+'\')">'+label+' ('+n+')</button>';
+  return '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;">'
+    +_qcdTile('Lines Read',s.lines.length)+_qcdTile('Matched',c.ok,'#166534')+_qcdTile('Verify',c.verify,'#7a4b00')+_qcdTile('Not Mapped',c.none,'#991b1b')+_qcdTile('Duplicate Lines',c.dup,'#1b4a9c')
+    +_qcdTile('Lines Total (Basic)',_qcdF2(st.total))+_qcdTile('Document Total',(s.doc_total!=null?_qcdF2(s.doc_total):'—')+' '+chk)+_qcdTile('Total Value',s.grand_total!=null?_qcdF2(s.grand_total):'—')+'</div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">'+chip('all','All',s.lines.length)+chip('verify','Verify',c.verify)+chip('none','Not Mapped',c.none)+chip('dup','Duplicate',c.dup)
+    +'<span style="margin-left:auto;font-size:11px;font-weight:600;color:var(--muted);">Rate Basis: Net Of Discount, Excl. GST</span></div>';
+}
+function qcdRenderScan(keep){
+  const s=_qcd.scan; if(!s) return; const inCmp=(_qcd.target==='cmp');
+  const vendorCell=s.vendor_code?'<div style="font-weight:600;">'+esc(s.vendor_name)+' <button class="btn btn-ghost btn-sm" onclick="qcdSrVendorChange()">Change</button></div>'
+    :'<div style="position:relative;"><input id="qcdSrVendor" value="'+esc(s.vendor_name||'')+'" placeholder="Select From Vendor Master…" autocomplete="off" style="width:100%;" oninput="vendorTypeahead(\'qcdSrVendor\',\'qcdSrVendorRes\',\'qcdSrVendorCode\')"><div class="typeahead-results" id="qcdSrVendorRes" style="position:absolute;top:100%;left:0;right:0;z-index:9999;"></div><input type="hidden" id="qcdSrVendorCode"></div>';
+  const fld=(label,inner)=>'<div class="field"><label>'+label+'</label>'+inner+'</div>';
+  _qcdShow('<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;">'
+    +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdSrBack()">Back</button><h3 style="margin:0;border:0;padding:0;">Scan Review</h3><span class="muted" style="font-size:11px;">'+esc(s.filename||'')+(s.pages?' · '+s.pages+' Page'+(s.pages>1?'s':''):'')+'</span></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdScanStart(\''+(inCmp?'cmp':'check')+'\','+(_qcd.targetVi==null?'null':_qcd.targetVi)+')">Re-Scan</button><button class="btn btn-ghost btn-sm" onclick="qcdRateCheck()">Rate Check</button><button class="btn btn-primary btn-sm" onclick="qcdUseInCmp()">'+(inCmp?'Add To Comparison':'Use In Cost Comparison')+'</button></div></div>'
+    +'<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;margin-bottom:12px;">'
+    +fld('Vendor',vendorCell)+fld('Vendor GSTIN','<div style="font-weight:600;">'+esc(s.vendor_gstin||'—')+'</div>')
+    +fld('Quote Ref','<input id="qcdSrRef" value="'+esc(s.quote_ref||'')+'">')+fld('Quote Date','<input type="date" id="qcdSrDate" value="'+esc(s.quote_date||'')+'">')
+    +fld('Document','<div style="font-weight:600;">'+esc(s.doc_kind||'—')+'</div>')+fld('Payment Terms','<input id="qcdSrPay" value="'+esc(s.payment_terms||'')+'" placeholder="Not On Document">')
+    +fld('Delivery Days','<input id="qcdSrDel" inputmode="numeric" value="'+esc(s.delivery_days||'')+'" placeholder="Not On Document">')+fld('Validity','<div style="font-weight:600;">'+esc(s.validity||'Not On Document')+'</div>')+'</div>'
+    +'<div id="qcdSrHead">'+_qcdSrHead(s)+'</div>'
+    +'<div class="table-wrap"><table><thead><tr><th>Sl</th><th>Quote Description</th><th style="min-width:260px;">Material Master</th><th>Match</th><th class="num">Qty</th><th class="c">UOM</th><th class="num">List Rate</th><th class="num">Disc %</th><th class="num">Net Rate</th><th class="num">Amount</th></tr></thead><tbody id="qcdSrBody">'+_qcdSrRows(s)+'</tbody></table></div>',keep);
+}
+function _qcdSrPull(){
+  const s=_qcd.scan; if(!s) return; const g=id=>{ const e=document.getElementById(id); return e?e.value.trim():null; };
+  if(!s.vendor_code){ const code=g('qcdSrVendorCode'), nm=g('qcdSrVendor'); if(code){ s.vendor_code=code; s.vendor_name=nm; } else if(nm!=null) s.vendor_name=nm; }
+  const r=g('qcdSrRef'); if(r!=null) s.quote_ref=r||null; const d=g('qcdSrDate'); if(d!=null) s.quote_date=d||null;
+  const p=g('qcdSrPay'); if(p!=null) s.payment_terms=p||null; const dl=g('qcdSrDel'); if(dl!=null) s.delivery_days=parseInt(dl)||null;
+}
+function _qcdSrRepaint(){ const s=_qcd.scan; if(!s) return; const h=document.getElementById('qcdSrHead'), b=document.getElementById('qcdSrBody'); if(h) h.innerHTML=_qcdSrHead(s); if(b) b.innerHTML=_qcdSrRows(s); }
+function qcdSrFilter(k){ _qcd.srFilter=k; _qcdSrRepaint(); }
+function qcdSrConfirm(i){ const l=_qcd.scan&&_qcd.scan.lines[i]; if(!l||!l.match) return; l.match.kind='ok'; _qcdSrRepaint(); }
+function qcdSrClear(i){ const l=_qcd.scan&&_qcd.scan.lines[i]; if(!l) return; l.match={kind:'none',code:null,name:'',uom:''}; _qcdSrRepaint(); }
+function qcdSrVendorChange(){ _qcdSrPull(); const s=_qcd.scan; s.vendor_code=null; qcdRenderScan(true); }
+function qcdSrBack(){ if(_qcd.target==='cmp'&&_qcd.cmp){ _qcd.scan=null; qcdRenderCmp(); } else qcdClose(); }
+// shared material search (Scan Review rows and the comparison's Add Material box)
+function qcdMatTA(ctx,i){
+  const inp=document.getElementById(ctx==='sr'?'qcdSrMat_'+i:'qcdAddMat'), res=document.getElementById('qcdMatRes'); if(!inp||!res) return;
+  const q=(inp.value||'').toLowerCase(); if(!q){ _qcdHideTA(); return; }
+  const tokens=_fuzzyTokens(q);
+  const ms=(puState.materials||[]).filter(m=>_fuzzyMatch(((m.material_name||'')+'|'+(m.material_group||'')+'|'+(m.sub_head||'')+'|'+(m.uom||'')).toLowerCase(),tokens)).slice(0,15);
+  if(!ms.length){ _qcdHideTA(); return; }
+  res.innerHTML=ms.map(m=>'<div class="typeahead-item" data-code="'+esc(m.material_code)+'" onmousedown="event.preventDefault();qcdMatPick(\''+ctx+'\','+(i==null?'null':i)+',this.dataset.code)"><strong>'+esc(m.material_name)+'</strong><div class="muted">'+esc(m.material_group||'')+(m.sub_head?' · '+esc(m.sub_head):'')+' · '+esc(m.uom||'')+'</div></div>').join('');
+  _anchorDropdown(inp,res);
+}
+function qcdMatPick(ctx,i,code){
+  const m=_qcdMatByCode(code); _qcdHideTA(); if(!m) return;
+  if(ctx==='sr'){ const l=_qcd.scan&&_qcd.scan.lines[i]; if(!l) return; l.match={kind:'ok',code:m.material_code,name:m.material_name,uom:m.uom}; _qcdSrRepaint(); return; }
+  const c=_qcd.cmp; if(!c) return; _qcdCmpPull();
+  if(c.mats.find(x=>String(x.code)===String(m.material_code))){ toast('Material Is Already On This Comparison','warn'); return; }
+  c.mats.push({code:m.material_code,name:m.material_name,uom:m.uom,qty:0});
+  _qcdHist([m.material_code]).then(()=>qcdRenderCmp(true));
+}
+
+// ── Rate Check ────────────────────────────────────────────────────────────────────────────────────
+function _qcdRcBuild(s){
+  const rows=[], k={qT:0,qH:0,lH:0,up:0,down:0,same:0,none:0,unit:0};
+  _qcdEff(s).forEach((e,i)=>{ const h=_qcd.hist[e.code]; k.qT+=e.amount;
+    const r={sl:i+1,code:e.code,name:e.name,desc:e.desc,uom:e.uom,qty:e.qty,net:e.net,kind:'none',h:h||null};
+    if(h&&num(h.last_rate)>0){
+      if(e.uom&&h.last_uom&&!_scanUomEq(e.uom,h.last_uom)){ r.kind='unit'; k.unit++; }
+      else { const last=num(h.last_rate), diff=e.net-last; r.kind=Math.abs(diff)<0.005?'same':diff>0?'up':'down'; r.diff=diff; r.pct=diff/last*100; r.imp=diff*e.qty; k[r.kind]++; k.qH+=e.qty*e.net; k.lH+=e.qty*last;
+        r.pos=e.net<num(h.low)-0.005?'Below Low':e.net>num(h.high)+0.005?'Above High':'Within Range'; }
+    } else k.none++;
+    rows.push(r); });
+  k.unmapped=(s.lines||[]).filter(l=>!l.match||l.match.kind!=='ok').length;
+  return {rows,k};
+}
+function _qcdRcRows(rc){
+  const f=_qcd.rcFilter, RED='#991b1b', GRN='#166534';
+  return rc.rows.filter(r=>f==='all'||r.kind===f).map(r=>{ const h=r.h; const fg=r.kind==='up'?RED:r.kind==='down'?GRN:'inherit', bg=r.kind==='up'?'#fdf1ef':r.kind==='down'?'#eef8f0':'transparent';
+    const pos=r.kind==='none'?_qcdPill('No History','#eef1f6','#3d4d66'):r.kind==='unit'?_qcdPill('Check Unit: '+(h.last_uom||''),'#fef3c7','#7a4b00'):r.pos==='Below Low'?_qcdPill(r.pos,'#dcfce7',GRN):r.pos==='Above High'?_qcdPill(r.pos,'#fee2e2',RED):_qcdPill(r.pos,'#eef1f6','#3d4d66');
+    const cmp=(r.kind==='up'||r.kind==='down'||r.kind==='same');
+    return '<tr><td>'+r.sl+'</td><td><div>'+esc(r.name)+'</div><div class="muted" style="font-size:10px;">'+esc(r.desc)+'</div></td><td class="c">'+esc(r.uom||'')+'</td><td class="num">'+_qcdQty(r.qty)+'</td>'
+      +'<td class="num">'+(h?_qcdF2(h.low):'—')+'</td><td class="num">'+(h?_qcdF2(h.high):'—')+'</td><td class="num" style="font-weight:600;">'+(h?_qcdF2(h.last_rate):'—')+'</td>'
+      +'<td style="font-size:11px;" class="muted">'+(h?esc(h.last_vendor||'')+' · '+esc(h.last_po||'')+' · '+fmtDate(h.last_po_date):'—')+'</td>'
+      +'<td class="num" style="font-weight:700;background:'+bg+';">'+_qcdF2(r.net)+'</td>'
+      +'<td class="num" style="font-weight:600;color:'+fg+';">'+(cmp?(r.kind==='same'?'0.0 %':_qcdSg(r.diff,Math.abs(r.pct).toFixed(1)+' %')):'—')+'</td><td>'+pos+'</td>'
+      +'<td class="num" style="color:'+fg+';">'+(cmp?(r.kind==='same'?'0':_qcdSg(r.diff,_qcdF0(Math.abs(r.imp)))):'—')+'</td></tr>';
+  }).join('')||'<tr><td colspan="12" class="center muted">No Lines.</td></tr>';
+}
+function _qcdRcHead(rc){
+  const k=rc.k, dT=k.qH-k.lH, fg=dT>0?'#991b1b':'#166534';
+  const chip=(key,label,n)=>'<button class="btn btn-sm '+(_qcd.rcFilter===key?'btn-primary':'btn-ghost')+'" onclick="qcdRcFilter(\''+key+'\')">'+label+' ('+n+')</button>';
+  return '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;">'+_qcdTile('Quote Value (Basic)','₹ '+_qcdF2(k.qT))+_qcdTile('Same Qty At Last Rates',k.lH>0?'₹ '+_qcdF0(k.lH):'—')
+    +_qcdTile('Difference Vs Last',k.lH>0?_qcdSg(dT,'₹ '+_qcdF0(Math.abs(dT)))+' ('+_qcdSg(dT,Math.abs(dT/k.lH*100).toFixed(1)+' %')+')':'—',k.lH>0?fg:null)
+    +_qcdTile('Above Last',k.up,'#991b1b')+_qcdTile('Below Last',k.down,'#166534')+_qcdTile('Same As Last',k.same)+_qcdTile('No History',k.none)+(k.unit?_qcdTile('Check Unit',k.unit,'#7a4b00'):'')+(k.unmapped?_qcdTile('Lines Not Mapped',k.unmapped,'#991b1b'):'')+'</div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">'+chip('all','All',rc.rows.length)+chip('up','Above Last',k.up)+chip('down','Below Last',k.down)+chip('same','Same As Last',k.same)+chip('none','No History',k.none)+(k.unit?chip('unit','Check Unit',k.unit):'')
+    +'<span style="margin-left:auto;font-size:11px;font-weight:600;color:var(--muted);">Approved POs — This Project · Net Of Discount, Excl. GST</span></div>';
+}
+async function qcdRateCheck(){
+  const s=_qcd.scan; if(!s) return; _qcdSrPull();
+  const eff=_qcdEff(s); if(!eff.length){ toast('Map At Least One Line To A Material First','error'); return; }
+  pbShow('Loading rate history…'); try{ await _qcdHist(eff.map(e=>e.code)); } finally{ pbDone(); }
+  _qcd.rcFilter='all'; _qcd.rc=_qcdRcBuild(s); const rc=_qcd.rc;
+  _qcdShow('<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;">'
+    +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdRcBack()">Back</button><h3 style="margin:0;border:0;padding:0;">Rate Check</h3><span style="font-weight:600;">'+esc(s.vendor_name||'')+(s.quote_ref?' · '+esc(s.quote_ref):'')+(s.quote_date?' · '+fmtDate(s.quote_date):'')+'</span></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;">'+(s.id?'<span class="muted" style="align-self:center;font-size:11px;font-weight:600;">Saved</span>':'<button class="btn btn-ghost btn-sm" id="qcdRcSaveBtn" onclick="guardedSave(()=>qcdSaveRateCheck(), this)">Save Rate Check</button>')
+    +'<button class="btn btn-primary btn-sm" onclick="qcdUseInCmp()">'+(_qcd.target==='cmp'?'Add To Comparison':'Create Cost Comparison')+'</button></div></div>'
+    +'<div id="qcdRcHead">'+_qcdRcHead(rc)+'</div>'
+    +'<div class="table-wrap"><table><thead><tr><th>Sl</th><th>Material</th><th class="c">UOM</th><th class="num">Quote Qty</th><th class="num">Low</th><th class="num">High</th><th class="num">Last</th><th>Last PO</th><th class="num">Latest Quote</th><th class="num">Vs Last</th><th>Position</th><th class="num">Impact (₹)</th></tr></thead><tbody id="qcdRcBody">'+_qcdRcRows(rc)+'</tbody></table></div>');
+}
+function qcdRcFilter(k){ _qcd.rcFilter=k; const rc=_qcd.rc; if(!rc) return; const h=document.getElementById('qcdRcHead'), b=document.getElementById('qcdRcBody'); if(h) h.innerHTML=_qcdRcHead(rc); if(b) b.innerHTML=_qcdRcRows(rc); }
+function qcdRcBack(){ if(_qcd.scan&&_qcd.scan.id&&_qcd.target==='saved'){ qcdClose(); return; } qcdRenderScan(); }
+async function _qcdSaveScan(s,withCheck){
+  if(s.id) return s.id;
+  if(!s.vendor_name) throw new Error('Enter The Vendor Name First');
+  const st=_qcdSrStats(s);
+  const rc=withCheck&&_qcd.rc?{at:new Date().toISOString(),basis:'approved_po_this_project',rows:_qcd.rc.rows.map(r=>({code:r.code,qty:r.qty,quote:r.net,kind:r.kind,low:r.h?r.h.low:null,high:r.h?r.h.high:null,last:r.h?r.h.last_rate:null,last_po:r.h?r.h.last_po:null}))}:null;
+  const res=await puRPC('rpc_save_quote_scan',{vendor_name:s.vendor_name,vendor_code:s.vendor_code||null,vendor_gstin:s.vendor_gstin||null,quote_ref:s.quote_ref||null,quote_date:s.quote_date||null,doc_kind:s.doc_kind||null,filename:s.filename||null,route:s.route||'none',
+    basic_total:Math.round(st.total*100)/100,gst_total:null,grand_total:s.grand_total||null,
+    lines:s.lines.map(l=>({sno:l.sno,desc:l.desc,qty:l.qty,uom:l.uom,list:l.list,disc:l.disc,net:l.net,gst:l.gst,amount:l.amount,match:l.match?{kind:l.match.kind,code:l.match.code,name:l.match.name,uom:l.match.uom}:null})),rate_check:rc});
+  s.id=res.scan_id; _qcdLearn(s); return s.id;
+}
+async function qcdSaveRateCheck(){
+  const s=_qcd.scan; if(!s||!_qcdCan()) return;
+  pbShow('Saving…');
+  try{ await _qcdSaveScan(s,true); flashSuccess('Rate Check Saved'); const b=document.getElementById('qcdRcSaveBtn'); if(b) b.outerHTML='<span class="muted" style="align-self:center;font-size:11px;font-weight:600;">Saved</span>'; qcdLoadScans(); }
+  catch(e){ toast('Error: '+e.message,'error',6000); } finally{ pbDone(); }
+}
+async function qcdLoadScans(){
+  try{ const {data,error}=await sb.from('pu_quote_scans').select('*').order('created_at',{ascending:false}).limit(200); if(error) throw error; _qcd.scans=data||[]; }catch(e){ console.warn('quote scans',e.message||e); _qcd.scans=[]; }
+  const b=document.getElementById('qcdScansBody'); if(!b) return;
+  b.innerHTML=_qcd.scans.map(r=>'<tr><td>'+fmtDate((r.created_at||'').slice(0,10))+'</td><td>'+esc(r.vendor_name||'')+'</td><td class="mono">'+esc(r.quote_ref||'—')+'</td><td>'+(r.quote_date?fmtDate(r.quote_date):'—')+'</td><td class="num">'+(r.line_count||0)+'</td><td class="num">'+_qcdF2(r.basic_total)+'</td><td>'+esc(r.created_by_name||'—')+'</td><td><button class="btn btn-ghost btn-sm" data-id="'+esc(r.id)+'" onclick="qcdOpenScan(this.dataset.id)">View</button></td></tr>').join('')
+    ||'<tr><td colspan="8" class="center muted">No Saved Rate Checks.</td></tr>';
+}
+async function qcdOpenScan(id){
+  const r=_qcd.scans.find(x=>x.id===id); if(!r) return;
+  _qcd.scan={id:r.id,vendor_name:r.vendor_name,vendor_code:r.vendor_code,vendor_gstin:r.vendor_gstin,quote_ref:r.quote_ref,quote_date:r.quote_date,doc_kind:r.doc_kind,filename:r.filename,route:r.route,doc_total:null,grand_total:r.grand_total,
+    lines:(r.lines||[]).map(l=>Object.assign({},l,{match:l.match?Object.assign({},l.match,{learned:true}):{kind:'none',code:null,name:'',uom:''}}))};
+  _qcd.target='saved'; await qcdRateCheck();
+}
+
+// ── Cost Comparison (direct, no RFQ) ──────────────────────────────────────────────────────────────
+function _qcdCmpBlank(){ return {qc:null,status:null,title:'',remarks:'',rec:null,date:today(),mats:[],vendors:[]}; }
+function qcdNew(){ if(!_qcdCan()) return; _qcd.cmp=_qcdCmpBlank(); _qcd.scan=null; qcdRenderCmp(); }
+function _qcdCmpAddScan(s,vi){
+  const c=_qcd.cmp; let v=(vi!=null&&c.vendors[vi])?c.vendors[vi]:null;
+  if(!v){ v=c.vendors.find(x=>s.vendor_code&&x.code===s.vendor_code)||null; }
+  if(!v){ v={name:'',code:'',quote_ref:'',quote_date:'',payment_terms:'',delivery_days:'',rates:{}}; c.vendors.push(v); }
+  if(s.vendor_code){ v.name=s.vendor_name; v.code=s.vendor_code; } else if(!v.code&&s.vendor_name) v.name=s.vendor_name;
+  v.quote_ref=s.quote_ref||v.quote_ref||''; v.quote_date=s.quote_date||v.quote_date||''; v.payment_terms=s.payment_terms||v.payment_terms||''; v.delivery_days=s.delivery_days||v.delivery_days||'';
+  v.scan=s; v.scan_id=s.id||null; v.src='scan';
+  _qcdEff(s).forEach(e=>{ if(!c.mats.find(m=>String(m.code)===String(e.code))) c.mats.push({code:e.code,name:e.name,uom:e.muom||e.uom,qty:e.qty}); v.rates[e.code]={rate:e.net,list:e.list,disc:e.disc,gst:e.gst}; });
+}
+async function qcdUseInCmp(){
+  const s=_qcd.scan; if(!s||!_qcdCan()) return; if(document.getElementById('qcdSrRef')) _qcdSrPull();
+  const eff=_qcdEff(s); if(!eff.length){ toast('Map At Least One Line To A Material First','error'); return; }
+  const left=(s.lines||[]).filter(l=>!l.match||l.match.kind!=='ok').length;
+  if(!_qcd.cmp) _qcd.cmp=_qcdCmpBlank();
+  _qcdCmpAddScan(s,_qcd.target==='cmp'?_qcd.targetVi:null);
+  _qcd.scan=null; _qcd.target='cmp'; _qcd.targetVi=null;
+  pbShow('Loading rate history…'); try{ await _qcdHist(_qcd.cmp.mats.map(m=>m.code)); } finally{ pbDone(); }
+  qcdRenderCmp(); if(left) toast(left+' Line'+(left>1?'s':'')+' Not Mapped — Left Out Of The Comparison','warn',6000);
+}
+function _qcdCmpPull(){
+  const c=_qcd.cmp; if(!c||!document.getElementById('qcdCmpTitle')) return; const g=id=>{ const e=document.getElementById(id); return e?e.value.trim():''; };
+  c.title=g('qcdCmpTitle'); c.remarks=g('qcdCmpRem');
+  c.vendors.forEach((v,vi)=>{ const code=g('qcdVCode_'+vi), nm=g('qcdV_'+vi); if(document.getElementById('qcdV_'+vi)){ if(code){ v.code=code; v.name=nm; } else if(nm!==v.name){ v.name=nm; v.code=''; } }
+    v.quote_ref=g('qcdVRef_'+vi); v.quote_date=g('qcdVDate_'+vi); v.payment_terms=g('qcdVPay_'+vi); v.delivery_days=g('qcdVDel_'+vi);
+    c.mats.forEach((m,mi)=>{ const e=document.getElementById('qcdR_'+vi+'_'+mi); if(!e) return; const val=num(e.value); if(val>0){ v.rates[m.code]=Object.assign(v.rates[m.code]||{gst:18},{rate:val}); } else delete v.rates[m.code]; }); });
+  c.mats.forEach((m,mi)=>{ const e=document.getElementById('qcdQ_'+mi); if(e) m.qty=num(e.value); });
+}
+function _qcdCmpCalc(){
+  const c=_qcd.cmp; const tot=c.vendors.map(()=>({basic:0,gst:0,low:0}));
+  const rows=c.mats.map(m=>{ let best=null, n=0, tie=false; const amts=c.vendors.map((v,vi)=>{ const r=v.rates[m.code]; const rate=r?num(r.rate):0; if(!(rate>0)) return null; n++; const a=m.qty*rate; tot[vi].basic+=a; tot[vi].gst+=a*num(r.gst==null?18:r.gst)/100;
+      if(best==null||rate<c.vendors[best].rates[m.code].rate-0.00001){ best=vi; tie=false; } else if(Math.abs(rate-c.vendors[best].rates[m.code].rate)<0.00001) tie=true; return a; });
+    const low=(n>=2&&!tie)?best:null; if(low!=null) tot[low].low++; return {amts,low,tie:n>=2&&tie}; });
+  return {rows,tot};
+}
+function _qcdShort(n){ n=String(n||'Vendor'); return n.length>16?n.slice(0,15)+'…':n; }
+function qcdCmpRecalc(){
+  const c=_qcd.cmp; if(!c) return; _qcdCmpPull(); const k=_qcdCmpCalc();
+  c.mats.forEach((m,mi)=>{ c.vendors.forEach((v,vi)=>{ const a=document.getElementById('qcdA_'+vi+'_'+mi); if(a) a.textContent=k.rows[mi].amts[vi]==null?'—':_qcdF2(k.rows[mi].amts[vi]); const td=document.getElementById('qcdRc_'+vi+'_'+mi); if(td) td.style.background=k.rows[mi].low===vi?'#eef8f0':'transparent'; });
+    const l=document.getElementById('qcdL_'+mi); if(l) l.innerHTML=k.rows[mi].low!=null?_qcdPill(_qcdShort(c.vendors[k.rows[mi].low].name),'#dcfce7','#166534'):k.rows[mi].tie?_qcdPill('Same','#eef1f6','#3d4d66'):'—'; });
+  c.vendors.forEach((v,vi)=>{ const t=k.tot[vi]; const set=(id,val)=>{ const e=document.getElementById(id); if(e) e.textContent=val; };
+    set('qcdTB_'+vi,_qcdF2(t.basic)); set('qcdTG_'+vi,_qcdF2(t.gst)); set('qcdTT_'+vi,_qcdF2(t.basic+t.gst)); set('qcdS_'+vi,'Lowest On '+t.low+' Of '+c.mats.length+' · Basic ₹ '+_qcdF2(t.basic)); });
+}
+function qcdRenderCmp(keep){
+  const c=_qcd.cmp; if(!c) return; const k=_qcdCmpCalc(); const nv=c.vendors.length;
+  const cards=c.vendors.map((v,vi)=>{ const on=c.rec===vi;
+    const nameCell=v.code?'<span style="font-weight:700;font-size:13px;">'+esc(v.name)+'</span><input type="hidden" id="qcdVCode_'+vi+'" value="'+esc(v.code)+'"><input type="hidden" id="qcdV_'+vi+'" value="'+esc(v.name)+'">'
+      :'<div style="position:relative;flex:1;min-width:0;"><input id="qcdV_'+vi+'" value="'+esc(v.name||'')+'" placeholder="Select From Vendor Master…" autocomplete="off" style="width:100%;" oninput="vendorTypeahead(\'qcdV_'+vi+'\',\'qcdVRes_'+vi+'\',\'qcdVCode_'+vi+'\')"><div class="typeahead-results" id="qcdVRes_'+vi+'" style="position:absolute;top:100%;left:0;right:0;z-index:9999;"></div><input type="hidden" id="qcdVCode_'+vi+'" value=""></div>';
+    return '<div style="border:1px solid '+(on?'var(--primary,#132b54)':'var(--border)')+';border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">'+nameCell+'<span style="display:flex;gap:6px;align-items:center;flex-shrink:0;">'+(v.src==='scan'?_qcdPill('Scanned','#e2ecfb','#1b4a9c'):_qcdPill('Typed','#eef1f6','#3d4d66'))
+      +'<button class="btn btn-ghost btn-sm" onclick="qcdScanStart(\'cmp\','+vi+')">Scan Quote</button><button class="btn btn-ghost btn-sm" title="Remove Vendor" onclick="qcdCmpRemoveVendor('+vi+')">✕</button></span></div>'
+      +'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;">'
+      +'<div class="field"><label>Quote Ref</label><input id="qcdVRef_'+vi+'" value="'+esc(v.quote_ref||'')+'"></div><div class="field"><label>Quote Date</label><input type="date" id="qcdVDate_'+vi+'" value="'+esc(v.quote_date||'')+'"></div>'
+      +'<div class="field"><label>Payment Terms</label><input id="qcdVPay_'+vi+'" value="'+esc(v.payment_terms||'')+'"></div><div class="field"><label>Delivery Days</label><input id="qcdVDel_'+vi+'" inputmode="numeric" value="'+esc(v.delivery_days||'')+'"></div></div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span id="qcdS_'+vi+'" style="font-size:11px;">Lowest On '+k.tot[vi].low+' Of '+c.mats.length+' · Basic ₹ '+_qcdF2(k.tot[vi].basic)+'</span>'
+      +'<button class="btn btn-sm '+(on?'btn-primary':'btn-ghost')+'" onclick="qcdCmpRecommend('+vi+')">'+(on?'Recommended':'Recommend')+'</button></div></div>'; }).join('');
+  const addCard='<div style="border:1px dashed var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;min-height:120px;"><span style="font-weight:700;">Add Vendor</span><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;"><button class="btn btn-ghost btn-sm" onclick="qcdScanStart(\'cmp\',null)">Scan Quote</button><button class="btn btn-ghost btn-sm" onclick="qcdCmpAddVendor()">Enter Manually</button></div></div>';
+  const vHead=c.vendors.map(v=>'<th class="num">'+esc(_qcdShort(v.name))+' Rate</th><th class="num">'+esc(_qcdShort(v.name))+' Amount</th>').join('');
+  const body=c.mats.map((m,mi)=>{ const h=_qcd.hist[m.code]; const r=k.rows[mi];
+    return '<tr><td>'+(mi+1)+'</td><td style="font-size:11px;">'+esc(m.name)+'</td><td class="c">'+esc(m.uom||'')+'</td>'
+      +'<td><input id="qcdQ_'+mi+'" inputmode="decimal" value="'+(m.qty||'')+'" style="width:80px;text-align:right;" oninput="qcdCmpRecalc()"></td>'
+      +'<td class="num muted">'+(h&&num(h.last_rate)>0?_qcdF2(h.last_rate):'—')+'</td>'
+      +c.vendors.map((v,vi)=>{ const rt=v.rates[m.code]; return '<td id="qcdRc_'+vi+'_'+mi+'" style="background:'+(r.low===vi?'#eef8f0':'transparent')+';"><input id="qcdR_'+vi+'_'+mi+'" inputmode="decimal" value="'+(rt&&num(rt.rate)>0?rt.rate:'')+'" style="width:86px;text-align:right;font-weight:600;" oninput="qcdCmpRecalc()"></td><td class="num" id="qcdA_'+vi+'_'+mi+'">'+(r.amts[vi]==null?'—':_qcdF2(r.amts[vi]))+'</td>'; }).join('')
+      +'<td id="qcdL_'+mi+'">'+(r.low!=null?_qcdPill(_qcdShort(c.vendors[r.low].name),'#dcfce7','#166534'):r.tie?_qcdPill('Same','#eef1f6','#3d4d66'):'—')+'</td>'
+      +'<td><button class="btn btn-ghost btn-sm" title="Remove Material" onclick="qcdCmpRemoveMat('+mi+')">✕</button></td></tr>'; }).join('')
+    ||'<tr><td colspan="'+(7+nv*2)+'" class="center muted">No Materials. Scan A Quote Or Add A Material.</td></tr>';
+  const foot=(label,pre,bold)=>'<tr style="background:var(--input-bg);'+(bold?'font-weight:700;':'')+'"><td></td><td>'+label+'</td><td></td><td></td><td></td>'+c.vendors.map((v,vi)=>'<td></td><td class="num" id="'+pre+vi+'">'+_qcdF2(pre==='qcdTB_'?k.tot[vi].basic:pre==='qcdTG_'?k.tot[vi].gst:k.tot[vi].basic+k.tot[vi].gst)+'</td>').join('')+'<td></td><td></td></tr>';
+  _qcdShow('<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;">'
+    +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="qcdClose()">Back</button><h3 style="margin:0;border:0;padding:0;">Cost Comparison</h3>'+_qcdPill('Direct — No RFQ','#132b54','#fff')+(c.qc?'<span class="mono">'+esc(c.qc)+'</span><span class="status saved">Saved</span>':'')+'</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="guardedSave(()=>qcdCmpSave(false), this)">Save</button><button class="btn btn-primary btn-sm" onclick="guardedSave(()=>qcdCmpSave(true), this)">Submit For Approval</button></div></div>'
+    +'<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px 16px;margin-bottom:12px;"><div class="field"><label>Comparison Title</label><input id="qcdCmpTitle" value="'+esc(c.title||'')+'"></div><div class="field"><label>Date</label><div style="font-weight:600;">'+fmtDate(c.date)+'</div></div><div class="field"><label>Prepared By</label><div style="font-weight:600;">'+esc(c.prepared_by||state.userName||'')+'</div></div></div>'
+    +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:12px;">'+cards+addCard+'</div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;"><input id="qcdAddMat" placeholder="+ Add Material — Search Material Master…" autocomplete="off" style="width:340px;max-width:100%;" oninput="qcdMatTA(\'cmp\',null)"><span style="margin-left:auto;font-size:11px;font-weight:600;color:var(--muted);">Rates Net Of Discount, Excl. GST</span></div>'
+    +'<div class="table-wrap"><table><thead><tr><th>Sl</th><th>Material</th><th class="c">UOM</th><th class="num">Qty</th><th class="num">Last PO Rate</th>'+vHead+'<th>Lowest</th><th></th></tr></thead><tbody>'+body+'</tbody>'
+    +(nv?'<tfoot>'+foot('Basic Total','qcdTB_',true)+foot('GST','qcdTG_',false)+foot('Total With GST','qcdTT_',true)+'</tfoot>':'')+'</table></div>'
+    +'<div class="field" style="margin-top:12px;"><label>Creator Remarks</label><input id="qcdCmpRem" value="'+esc(c.remarks||'')+'"></div>',keep);
+}
+function qcdCmpAddVendor(){ const c=_qcd.cmp; if(!c) return; _qcdCmpPull(); c.vendors.push({name:'',code:'',quote_ref:'',quote_date:'',payment_terms:'',delivery_days:'',rates:{},src:'typed'}); qcdRenderCmp(true); }
+function qcdCmpRemoveVendor(vi){ const c=_qcd.cmp; if(!c) return; _qcdCmpPull(); c.vendors.splice(vi,1); if(c.rec===vi) c.rec=null; else if(c.rec!=null&&c.rec>vi) c.rec--; qcdRenderCmp(true); }
+function qcdCmpRemoveMat(mi){ const c=_qcd.cmp; if(!c) return; _qcdCmpPull(); const m=c.mats[mi]; c.mats.splice(mi,1); c.vendors.forEach(v=>{ delete v.rates[m.code]; }); qcdRenderCmp(true); }
+function qcdCmpRecommend(vi){ const c=_qcd.cmp; if(!c) return; _qcdCmpPull(); c.rec=(c.rec===vi?null:vi); qcdRenderCmp(true); }
+async function qcdCmpSave(submit){
+  const c=_qcd.cmp; if(!c||!_qcdCan()) return; _qcdCmpPull();
+  if(!c.vendors.length){ toast('Add At Least One Vendor Quote','error'); return; }
+  if(!c.mats.length){ toast('Add At Least One Material','error'); return; }
+  const noCode=c.vendors.find(v=>!v.code); if(noCode){ toast('Select '+(noCode.name?'"'+noCode.name+'"':'Each Vendor')+' From The Vendor Master','error',6000); return; }
+  const badQty=c.mats.find(m=>!(m.qty>0)); if(badQty){ toast('Enter A Quantity For '+badQty.name,'error',6000); return; }
+  const empty=c.vendors.find(v=>!c.mats.some(m=>v.rates[m.code]&&num(v.rates[m.code].rate)>0)); if(empty){ toast('No Rates Entered For '+empty.name,'error',6000); return; }
+  if(submit&&c.rec==null){ toast('Pick The Recommended Vendor Before Submitting','error',6000); return; }
+  pbShow(submit?'Submitting…':'Saving…');
+  try{
+    for(const v of c.vendors){ if(v.scan&&!v.scan_id){ v.scan.vendor_name=v.name; v.scan.vendor_code=v.code; v.scan_id=await _qcdSaveScan(v.scan,false); } }
+    const res=await puRPC('rpc_save_qc_direct',{qc_number:c.qc||null,fin_year:currentFY(),
+      header:{qc_date:c.date,title:c.title||null,recommended_vendor_name:c.rec!=null?c.vendors[c.rec].name:null,creator_remarks:c.remarks||null},
+      vendors:c.vendors.map(v=>({vendor_name:v.name,vendor_code:v.code,quote_ref:v.quote_ref||null,quote_date:v.quote_date||null,delivery_days:parseInt(v.delivery_days)||null,payment_terms:v.payment_terms||null,scan_id:v.scan_id||null,
+        items:c.mats.filter(m=>v.rates[m.code]&&num(v.rates[m.code].rate)>0).map(m=>{ const r=v.rates[m.code]; return {material_code:m.code,material_name:m.name,uom:m.uom,qty_required:m.qty,unit_rate:num(r.rate),gst_pct:r.gst==null?18:num(r.gst),list_rate:r.list||null,discount_pct:r.disc||null}; })}))});
+    c.qc=res.doc_number;
+    if(submit){ await puRPC('rpc_qc_submit_direct',{qc_number:c.qc}); flashSuccess('QC '+c.qc+' Submitted For Approval'); qcdClose(); }
+    else { flashSuccess('QC '+c.qc+' Saved'); qcdRenderCmp(true); }
+    await loadQCList();
+    if(submit){ const l=document.getElementById('qcListCard'); if(l) l.style.display='block'; }
+  }catch(e){ toast('Error: '+e.message,'error',7000); }
+  finally{ pbDone(); }
+}
+async function qcdOpen(qcNum){
+  pbShow('Loading…');
+  try{
+    const [{data:h},{data:quotes},{data:items}]=await Promise.all([
+      sb.from('pu_quote_comparison').select('*').eq('qc_number',qcNum).single(),
+      sb.from('pu_quotes').select('*').eq('qc_number',qcNum).order('sno'),
+      sb.from('pu_quote_items').select('*').eq('qc_number',qcNum).order('rfq_item_sno')]);
+    if(!h){ toast('QC Not Found','error'); return; }
+    if(h.status!=='Saved'||h.rfq_number){ pbDone(); return viewQC(qcNum); }
+    const c=_qcdCmpBlank(); c.qc=h.qc_number; c.status=h.status; c.title=h.title||''; c.remarks=h.creator_remarks||''; c.date=h.qc_date; c.prepared_by=h.prepared_by;
+    (quotes||[]).forEach((q,vi)=>{ const v={name:q.vendor_name,code:q.vendor_code||'',quote_ref:q.quote_ref||'',quote_date:q.quote_date||'',payment_terms:q.payment_terms||'',delivery_days:q.delivery_days||'',scan_id:q.scan_id||null,src:q.scan_id?'scan':'typed',rates:{}};
+      (items||[]).filter(i=>i.quote_id===q.id).forEach(i=>{ if(!c.mats.find(m=>String(m.code)===String(i.material_code))) c.mats.push({code:i.material_code,name:i.material_name,uom:i.uom,qty:num(i.qty_required)}); v.rates[i.material_code]={rate:num(i.unit_rate),gst:i.gst_pct,list:i.list_rate,disc:i.discount_pct}; });
+      c.vendors.push(v); if(q.is_recommended) c.rec=vi; });
+    _qcd.cmp=c; _qcd.scan=null; _qcd.target='cmp';
+    await _qcdHist(c.mats.map(m=>m.code)); qcdRenderCmp();
+  }catch(e){ toast('Error: '+e.message,'error'); }
+  finally{ pbDone(); }
+}
+
+// ── RFQ path: fill the Add Quote pop-up from a scanned quote ──────────────────────────────────────
+function _qcdFillRfq(s){
+  const items=window._rqRFQItems||[]; if(!items.length||!document.getElementById('rqVendorName')){ toast('Open Add Quote On The RFQ First','error'); return; }
+  const eff=_qcdEff(s); let n=0;
+  items.forEach((it,idx)=>{ const e=eff.find(x=>it.material_code!=null&&String(x.code)===String(it.material_code)); const r=document.getElementById('rqRate_'+idx); if(!e||!r) return;
+    r.value=e.net; const g=document.getElementById('rqGST_'+idx); if(g) g.value=e.gst==null?18:e.gst; calcRQTotal(idx,it.qty_required); n++; });
+  if(s.vendor_code){ document.getElementById('rqVendorName').value=s.vendor_name; document.getElementById('rqVendorCode').value=s.vendor_code; }
+  const set=(id,v)=>{ const e=document.getElementById(id); if(e&&v&&!e.value) e.value=v; };
+  set('rqQuoteRef',s.quote_ref); set('rqPayTerms',s.payment_terms);
+  toast('Filled '+n+' Of '+items.length+' Lines From The Scan'+(n<items.length?' — Enter The Rest':''),n?'success':'warn',7000);
+}
+// ═══ end v219 · M113 ══════════════════════════════════════════════════════════════════════════════
+
 async function loadQCList() {
   const {data}=await sb.from('pu_quote_comparison').select('*').order('created_at',{ascending:false});
   puState.qcList=data||[];
@@ -27449,6 +27940,7 @@ async function loadQCList() {
     (data||[]).filter(q=>q.status!=='Rejected'&&q.status!=='Cancelled').map(q=>q.rfq_number).filter(Boolean)
   );
   renderQCList();
+  qcdLoadScans();   // v219
 }
 
 function renderQCList() {
@@ -27470,11 +27962,11 @@ function renderQCList() {
   ]);
   document.getElementById('qc_listBody').innerHTML=rows.map(q=>{
     const stCls=q.status.toLowerCase().replace(/\s/g,'-');
-    let acts=`<button class="btn btn-ghost btn-sm" onclick="viewQC('${esc(q.qc_number)}')">View</button>`;
+    let acts=`<button class="btn btn-ghost btn-sm" onclick="${(q.status==='Saved'&&!q.rfq_number)?'qcdOpen':'viewQC'}('${esc(q.qc_number)}')">View</button>`;   // v219: a Saved direct comparison opens in its form
     acts += `<button class="btn btn-ghost btn-sm" style="margin-left:4px;" onclick="printQCPopup('${esc(q.qc_number)}')">Print</button>`;   // v192: View + Print only — decisions live inside the document
     return `<tr>
       <td class="mono">${esc(q.qc_number)}</td><td>${fmtDate(q.qc_date)}</td>
-      <td class="mono">${esc(q.rfq_number||'—')}</td>
+      <td class="mono">${q.rfq_number?esc(q.rfq_number):'<span class="status saved" style="font-family:inherit;">Direct</span>'+(q.title?' <span style="font-family:inherit;font-size:11px;">'+esc(q.title)+'</span>':'')}</td>
       <td>${esc(q.approved_vendor_name||q.recommended_vendor_name||'—')}${q.approved_vendor_name&&q.approved_vendor_name!==q.recommended_vendor_name?' <span style="font-size:10px;color:var(--muted);">(changed)</span>':''}</td>
       <td>${esc(q.prepared_by||'—')}</td>
       <td><span class="status ${stCls}">${q.status}</span></td><td>${acts}</td></tr>`;

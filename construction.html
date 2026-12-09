@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Construction">
 <link rel="manifest" href="construction.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Penguin Construction v5.21.1</title>
+<title>Penguin Construction v5.21.2</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 /* ============================================================
@@ -1215,7 +1215,33 @@ input[type="number"] {
 @media(min-width:900px){#mod-dpr .dp2 .nm-row{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.85fr) auto 26px;align-items:start}#mod-dpr .dp2 .nm-row .loc{margin-right:0}#mod-dpr .dp2 .nm-row .nm-ts{grid-auto-columns:62px}#mod-dpr .dp2 .nm-x{position:static;align-self:start;margin-top:15px}
   #mod-dpr .dp2 .nm-prow{grid-template-columns:minmax(0,1fr) auto;align-items:center}#mod-dpr .dp2 .nm-prow .nm-ts{grid-auto-columns:104px}#mod-dpr .dp2 .ec-md.nm-md{max-width:920px;width:min(920px,96vw)}}
 #mod-dpr .dp2 table.nm-t th small{display:block;font-weight:500;opacity:.8;text-transform:none;letter-spacing:0}#mod-dpr .dp2 table.nm-t .cp{display:inline-block;background:#e6ecfd;color:#2952cc;border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:700;white-space:nowrap}
-#mod-dpr .dp2 table.nm-t td.nm-ov{background:#fff5f5;color:#c0262d;font-weight:800}#mod-dpr .dp2 table.nm-t tr.tot td.nm-ov{background:#c0262d;color:#fff}
+#mod-dpr .dp2 table.nm-t td.nm-ov{background:#fff5f5;color:#c0262d;font-weight:800}
+/* v5.21.2 · NMR · mandays worker by worker, rows added the next day */
+#mod-dpr .dp2 .nm-sh{font-size:11px;font-weight:800;color:#51627a;text-transform:uppercase;letter-spacing:.04em;padding:6px 2px 5px}
+#mod-dpr .dp2 .nm-tls{display:grid;gap:5px;min-width:0}
+#mod-dpr .dp2 .nm-tl{display:grid;grid-template-columns:96px minmax(0,1fr) 50px;gap:6px;align-items:center}
+#mod-dpr .dp2 .nm-tl label{font-size:11.5px;color:#34435e;font-weight:800;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mod-dpr .dp2 .nm-tl label small{display:block;color:#64728a;font-weight:600;font-size:10px}
+#mod-dpr .dp2 .nm-tl .bx{display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-width:0}
+#mod-dpr .dp2 .nm-tl .bx input{width:52px;box-sizing:border-box;border:1px solid #c3ccd9;border-radius:6px;padding:6px 5px;text-align:right;font:inherit;font-weight:800;font-size:13px;background:#fff;color:#132338;min-height:32px;-moz-appearance:textfield}
+#mod-dpr .dp2 .nm-tl .bx input::-webkit-outer-spin-button,#mod-dpr .dp2 .nm-tl .bx input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#mod-dpr .dp2 .nm-tl .bx input.pd{border-color:#b86a00;background:#fffaf0}
+#mod-dpr .dp2 .nm-tl .bx .pl{border:1px dashed #9aa6ba;background:#f7f9fc;color:#2952cc;border-radius:6px;width:30px;height:32px;padding:0;font:inherit;font-weight:800;cursor:pointer}
+#mod-dpr .dp2 .nm-tl .bx .rv{font-weight:700;color:#34435e;font-variant-numeric:tabular-nums}
+#mod-dpr .dp2 .nm-tl .sm{text-align:right;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;line-height:1.1}#mod-dpr .dp2 .nm-tl .sm small{display:block;font-size:9px;color:#64728a;font-weight:700}
+#mod-dpr .dp2 .nm-tl.off label,#mod-dpr .dp2 .nm-tl.off .sm{opacity:.45}
+#mod-dpr .dp2 .nm-prow.ad{border-left-color:#7a3fc4}
+#mod-dpr .dp2 .nm-arow{position:relative;background:#fff;border:1px solid #cfd7e3;border-left:4px solid #7a3fc4;border-radius:9px;padding:7px 8px;margin-bottom:6px;display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+#mod-dpr .dp2 .nm-arow.new{border-left-color:#b86a00}
+#mod-dpr .dp2 .nm-arow .nm-top{display:grid;gap:6px;grid-template-columns:minmax(0,1fr);margin-right:30px}
+#mod-dpr .dp2 .nm-arow .nm-x{position:absolute;right:4px;top:19px;margin:0}
+@media(min-width:900px){#mod-dpr .dp2 .nm-arow .nm-top{grid-template-columns:minmax(0,1.1fr) minmax(0,1.25fr) minmax(0,.85fr)}#mod-dpr .dp2 .nm-arow .nm-tls{margin-right:30px}
+  #mod-dpr .dp2 .nm-prow{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}#mod-dpr .dp2 .nm-prow .nm-ts{grid-auto-columns:104px;justify-content:end}}
+#mod-dpr .dp2 .an table.an-t.nm-t2 thead th.g{text-align:center}#mod-dpr .dp2 .an table.an-t.nm-t2 thead th.s{font-size:10px;font-weight:600;background:#2a3a63}
+#mod-dpr .dp2 .an table.an-t.nm-t2 td small{display:block;color:#64728a;font-weight:500;font-size:10.5px;white-space:nowrap}#mod-dpr .dp2 .an table.an-t.nm-t2 td small.nml{white-space:normal}
+#mod-dpr .dp2 .an table.an-t.nm-t2 td.m{background:#f7f9fc}#mod-dpr .dp2 .an table.an-t.nm-t2 tr.tot td.m{background:#1e2a4a}
+#mod-dpr .dp2 table.nm-t .nm-tg{display:inline-block;background:#efe6fb;color:#7a3fc4;border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:700;white-space:nowrap}
+@media(max-width:600px){#mod-dpr .dp2 .an .an-x table.an-t.nm-t2{min-width:0}#mod-dpr .dp2 .an table.an-t.nm-t2 th,#mod-dpr .dp2 .an table.an-t.nm-t2 td{padding:4px 3px;font-size:11.5px}
+  #mod-dpr .dp2 .an table.an-t.nm-t2 thead th.s{text-transform:none;letter-spacing:0;font-size:9.5px}#mod-dpr .dp2 .an table.an-t.nm-t2 thead th.g{font-size:10px}#mod-dpr .dp2 .an table.an-t.nm-t2 td small{white-space:normal;font-size:9.5px}}#mod-dpr .dp2 table.nm-t tr.tot td.nm-ov{background:#c0262d;color:#fff}
 /* v5.20.1 · the estimate beside Site Cert. Qty, with a one-tap fill */
 #mod-dpr .dp2 .cest{display:inline-flex;gap:6px;align-items:center;color:var(--ink2,#51627a);font-size:11px;flex-wrap:wrap}#mod-dpr .dp2 .cest b{color:#132338;font-variant-numeric:tabular-nums}#mod-dpr .dp2 .cest button{border:1px solid var(--dv,#2563eb);background:#fff;color:var(--dv,#2563eb);border-radius:12px;padding:2px 9px;font:inherit;font-size:11px;font-weight:800;cursor:pointer}#mod-dpr .dp2 .cest button.on{background:var(--dok);border-color:var(--dok);color:#fff}
 #mod-dpr .dp2 .cd-band .r .kv b .con-nm{font-weight:800}
@@ -9095,9 +9121,52 @@ const DPR = (function () {
     n = n || {};
     return { dirty: false, extra: {}, _x: false, texts: n.texts || [],
       rows: (n.rows || []).map(r => ({ id: r.id, loc: r.loc_node_id, locName: r.loc_name || '', locPath: r.loc_path || r.loc_name || '', work: r.work || '', wv: r.work || '', con: r.contractor || '', h: Object.assign({}, r.heads || {}), okNew: true })),
-      prev: (n.prev || []).map(r => ({ id: r.id, date: r.work_date, locPath: r.loc_path || r.loc_name || '', work: r.work || '', con: r.contractor || '', h: Object.assign({}, r.heads || {}), m: Object.assign({}, r.mandays || {}) })) };
+      prev: (n.prev || []).map(r => Object.assign({ id: r.id, date: r.work_date, locPath: r.loc_path || r.loc_name || '', work: r.work || '', con: r.contractor || '', h: Object.assign({}, r.heads || {}) }, nmP0(r))),
+      added: (n.added || []).map(r => Object.assign({ id: r.id, loc: r.loc_node_id, locName: r.loc_name || '', locPath: r.loc_path || r.loc_name || '', work: r.work || '', wv: r.work || '', con: r.contractor || '', h: {}, okNew: true }, nmP0(r))) };
   }
   const nmSt = () => S.nmr || (S.nmr = nmInit(null));
+  // ---- v5.21.2 · M135 · mandays worker by worker, and rows added the next day (labour shifted, or extra work) ----
+  const nmRow = i => i >= 1000 ? nmSt().added[i - 1000] : nmSt().rows[i];
+  const nmPt = i => i >= 1000 ? 'prog' : 'lab';
+  const nmFill = a => (a || []).filter(v => v !== '' && v != null);
+  const nmMv = (r, w) => { const a = nmFill((r.p || {})[w]); return a.length ? nmR3(a.reduce((s, v) => s + num(v), 0)) : ''; };   // a row's mandays of one trade ('' = nothing entered)
+  function nmPl(r, w) {   // the worker boxes a reported row must show for a trade: one per labour (a total entered before v5.21.2 stays one figure)
+    const n = Math.round(num((r.h || {})[w])), need = n > 0 ? ((r.one || {})[w] ? 1 : n) : 0, a = (r.p[w] = r.p[w] || []); while (a.length < need) a.push(''); return need; }
+  const nmMiss = (r, w) => { const need = nmPl(r, w), a = r.p[w]; for (let j = 0; j < need; j++) if (a[j] === '' || a[j] == null) return true; return false; };
+  function nmP0(r) { const p = {}, one = {}; Object.keys(r.mandays || {}).forEach(w => { const a = (r.parts || {})[w]; if (Array.isArray(a) && a.length) p[w] = a.map(v => nmR3(v)); else { p[w] = [nmR3(r.mandays[w])]; one[w] = true; } }); return { p, one }; }
+  const nmBlankA = r => !r.loc && !String(r.work || '').trim() && !Object.keys(r.p || {}).some(w => nmFill(r.p[w]).length);
+  const nmOkA = r => !!r.loc && !!String(r.work || '').trim() && !!r.con && Object.keys(r.p || {}).some(w => num(nmMv(r, w)) > 0);
+  const nmPrw = (kind, i) => kind === 'a' ? nmSt().added[i] : nmSt().prev[i];
+  function nmP(kind, i, wid, j, v) { const r = nmPrw(kind, i); if (!r) return; const a = (r.p[wid] = r.p[wid] || []); a[j] = v === '' || v == null ? '' : Math.max(0, nmR3(v)); nmTouch('prog'); }
+  function nmPa(kind, i, wid) { const r = nmPrw(kind, i); if (!r) return; const a = (r.p[wid] = r.p[wid] || []); a.push(''); ecPaint();
+    setTimeout(() => { const els = document.querySelectorAll('#dprEc [data-w="' + kind + i + '_' + wid + '"] input'), el = els[els.length - 1]; if (el) el.focus(); }, 30); }
+  function nmAddA() { const nm = nmSt(), last = nm.added[nm.added.length - 1] || nm.prev[nm.prev.length - 1], its = nmItems(), wo = its.length ? woOf(its[0].g) : null, c0 = its.length ? ((dOf(its[0].g).cons[0] || {}).con || '') : '', p = {};
+    nmCols(its).forEach(c => { p[c.wid] = ['']; });
+    nm.added.push({ id: nmUid(), loc: '', locName: '', locPath: '', work: '', wv: '', con: last ? last.con : (c0 || (wo ? wo.contractor_code : '')), h: {}, p, okNew: false }); S.nmUi = null; nm.dirty = true; ecPaint();
+    setTimeout(() => { const bd = document.querySelector('#dprEc .ec-bd'); if (bd) bd.scrollTop = bd.scrollHeight; }, 30); }
+  function nmTls(kind, i, r, cols, ro) {   // one line per trade: a box per worker, ＋ for one more, the trade's mandays on the right
+    return `<div class="nm-tls">${cols.map((c, k) => { const w = c.wid, hd = kind === 'p' ? Math.round(num(r.h[w])) : 0, need = kind === 'p' ? nmPl(r, w) : 0, a = r.p[w] || [], f = nmFill(a), tot = nmMv(r, w);
+      const sub = kind === 'p' ? (hd > 0 ? fmt(hd) + ' Lab.' : 'No Lab.') : (f.length ? f.length + (f.length === 1 ? ' Worker' : ' Workers') : '');
+      const bx = ro ? `<span class="rv">${f.length ? f.map(v => fmt(v)).join(' + ') : '—'}</span>`
+        : a.map((v, j) => `<input type="number" inputmode="decimal" min="0" step="any" class="${j < need && (v === '' || v == null) ? 'pd' : ''}" placeholder="${j + 1}" title="Worker ${j + 1}" data-k="nmp${kind}${i}_${k}_${j}" value="${v === '' || v == null ? '' : num(v)}" onchange="DPR.nmP('${kind}',${i},'${w}',${j},this.value)">`).join('') + `<button type="button" class="pl" title="Add A Worker" onclick="DPR.nmPa('${kind}',${i},'${w}')">＋</button>`;
+      return `<div class="nm-tl ${!hd && !f.length ? 'off' : ''}"><label>${esc(c.name)}${sub ? `<small>${sub}</small>` : ''}</label><div class="bx" data-w="${kind}${i}_${w}">${bx}</div><div class="sm">${tot === '' ? '—' : fmt(tot)}<small>Mandays</small></div></div>`; }).join('')}</div>`;
+  }
+  function nmPrgT(C, rows, o) {   // the Mandays table: Labours and Mandays apart for every trade, each worker's figure under the total
+    const pr = o.pr, W = pr ? ' style="white-space:normal"' : '', dash = pr ? '—' : '<span class="an-mut">—</span>';
+    const sp = a => { const f = nmFill(a); return f.length > 1 ? `<small${pr ? ' class="ctr"' : ''}>${f.map(v => fmt(v)).join(' + ')}</small>` : ''; };
+    const con = r => r.conTxt ? (pr ? ` <small class="ctr" style="display:inline;white-space:normal">· ${esc(r.conTxt)}</small>` : ` <span class="cp">${esc(erCsh(r.conTxt))}</span>`) : '';
+    const tag = r => (r.added ? (pr ? ` <small class="ctr" style="display:inline;white-space:normal">· Added Next Day</small>` : ` <span class="nm-tg">Added Next Day</span>`) : '') + (!r.added && r.date && r.date !== o.pd ? (pr ? ` <small class="ctr" style="display:inline;white-space:normal">· ${esc(dsh(r.date))}</small>` : ` <span class="an-mut">${esc(dsh(r.date))}</span>`) : '');
+    const mv = (r, c) => { const v = (r.m || {})[c.wid]; return v === '' || v == null ? null : num(v); }, ex = o.extra || {}, hasEx = C.some(c => num(ex[c.wid]) > 0);
+    const head = `<tr><th rowspan="2">Work · Location</th>${C.map(c => `<th colspan="2" class="g"${pr ? ' style="text-align:center"' : ''}>${esc(c.name)}</th>`).join('')}</tr><tr>${C.map(() => `<th class="n s">${pr && o.phone ? 'Lab.' : 'Labours'}</th><th class="n s">Mandays</th>`).join('')}</tr>`;
+    const body = rows.map(r => `<tr><td${W} title="${esc(r.locPath || '')}"><b>${esc(r.work)}</b>${con(r)}${tag(r)}<small class="${pr ? 'ctr' : 'nml'}">${esc(pathTail(r.locPath || ''))}</small></td>${C.map(c => { const h = r.added ? 0 : num((r.h || {})[c.wid]), v = mv(r, c);
+        return `<td class="n">${h > 0 ? fmt(h) : dash}</td><td class="n m"${W}>${v == null ? dash : '<b>' + fmt(v) + '</b>' + sp((r.p || {})[c.wid])}</td>`; }).join('')}</tr>`).join('')
+      + (hasEx ? `<tr><td${W}>Not In Rows</td>${C.map(c => `<td class="n">${dash}</td><td class="n m">${num(ex[c.wid]) > 0 ? '<b>' + fmt(ex[c.wid]) + '</b>' : dash}</td>`).join('')}</tr>` : '')
+      + `<tr class="tot"><td>Total ${esc(dsh(o.pd))}</td>${C.map(c => `<td class="n">${fmt(rows.reduce((s, r) => s + (r.added ? 0 : num((r.h || {})[c.wid])), 0))}</td><td class="n">${fmt(nmR3(rows.reduce((s, r) => s + num(mv(r, c)), 0) + num(ex[c.wid])))}</td>`).join('')}</tr>`
+      + `<tr><td>Estimate</td>${C.map(c => `<td class="n" colspan="2">${fmt(c.est)}</td>`).join('')}</tr><tr><td>${esc(o.usedLbl)}</td>${C.map(c => `<td class="n" colspan="2">${fmt(c.used)}</td>`).join('')}</tr>`
+      + `<tr class="tot"><td>Variation</td>${C.map(c => { const v = nmR3(c.used - c.est), ov = c.est > 0 && v > 0.0005; return `<td colspan="2" class="n ${ov ? 'nm-ov' : ''}"${ov && pr ? ' style="color:#b91c1c;white-space:normal"' : pr ? ' style="white-space:normal"' : ''}>${!(c.est > 0) ? '—' : ov ? '+' + fmt(v) + ' Over · +' + Math.round(v / c.est * 100) + '%' : fmt(-v) + ' Left'}</td>`; }).join('')}</tr>`;
+    if (pr) { const w = o.phone ? (C.length > 2 ? 8 : 11) : 8, w2 = o.phone ? (C.length > 2 ? 13 : 15) : 10; return `<table><colgroup><col>${C.map(() => `<col style="width:${w}%"><col style="width:${w2}%">`).join('')}</colgroup>${head}${body}</table>`; }
+    return `<div class="an-x"><table class="an-t nm-t nm-t2"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+  }
   const nmItems = () => allLines().filter(({ g, l }) => nmL(g, l) && !finL(l) && !heldL(g, l));
   function nmTrade(l) {   // the trade an NMR activity's labours are counted under: the trade named in the activity, else Helper, else the first trade
     S._nmT = S._nmT || {}; if (S._nmT[l.work_id]) return S._nmT[l.work_id];
@@ -9112,10 +9181,10 @@ const DPR = (function () {
   const nmBlank = r => !r.loc && !String(r.work || '').trim() && !(nmRowHeads(r) > 0);
   const nmOk = r => !!r.loc && !!String(r.work || '').trim() && !!r.con && nmRowHeads(r) > 0;
   const nmPrevHas = wid => nmSt().prev.some(r => num(r.h[wid]) > 0);
-  const nmPendW = wid => nmSt().prev.some(r => num(r.h[wid]) > 0 && (r.m[wid] === '' || r.m[wid] == null));
+  const nmPendW = wid => nmSt().prev.some(r => num(r.h[wid]) > 0 && nmMiss(r, wid));
   function nmExtraInit() {   // quantity already on the sheet that no row explains (a sheet filled before v5.21) is kept as "Not In Rows"
     const nm = nmSt(); if (nm._x) return; nm._x = true;
-    nmItems().forEach(({ g, l }) => { const x = lineX(g, l), w = l.work_id; if (x.out !== 'w' || !(num(x.qty) > 0)) return; const s = nm.prev.reduce((a, r) => a + (num(r.h[w]) > 0 ? num(r.m[w]) : 0), 0); if (num(x.qty) - s > 0.0005) nm.extra[w] = nmR3(num(x.qty) - s); });
+    nmItems().forEach(({ g, l }) => { const x = lineX(g, l), w = l.work_id; if (x.out !== 'w' || !(num(x.qty) > 0)) return; const s = nm.prev.concat(nm.added).reduce((a, r) => a + num(nmMv(r, w)), 0); if (num(x.qty) - s > 0.0005) nm.extra[w] = nmR3(num(x.qty) - s); });
   }
   function nmSync(part) {   // rows → the card drafts
     const nm = nmSt(), its = nmItems(); nmExtraInit();
@@ -9132,7 +9201,7 @@ const DPR = (function () {
         markDirty(g); });
     } else {
       its.forEach(({ g, l }) => { const x = lineX(g, l), w = l.work_id; let has = false, s = 0;
-        nm.prev.forEach(r => { if (!(num(r.h[w]) > 0)) return; const v = r.m[w]; if (v !== '' && v != null) { has = true; s += num(v); } });
+        nm.prev.concat(nm.added).forEach(r => { const v = nmMv(r, w); if (v !== '') { has = true; s += num(v); } });   // v5.21.2 · every worker's figure, added rows too
         const ex = nm.extra[w]; if (ex !== '' && ex != null) { has = true; s += num(ex); }
         if (has) { x.out = 'w'; x.qty = nmR3(s); x.wip = false; x.fin = false; }
         else if (nmPrevHas(w)) { x.out = 'w'; x.qty = 0; x.wip = false; x.fin = false; }
@@ -9152,8 +9221,9 @@ const DPR = (function () {
       return { name: 'NMR Labour', club, pend, n, sub: '', cls: pend ? 'p' : n ? 'w' : os.length && os.every(o => o === 'h') ? 'h' : 'n',
         txt: bad ? 'Row Incomplete' : n ? fmt(n) + (n === 1 ? ' Labour' : ' Labours') + ' · ' + rows.length + (rows.length === 1 ? ' Row' : ' Rows') : noR ? 'Hindrance · Reason?' : os.length && os.every(o => o === 'h') ? 'Hindrance' : os.length && os.every(o => o) ? 'No Work' : 'Pending' }; }
     const pendR = its.some(e => nmPendW(e.l.work_id)), qm = its.some(e => { const x = lineX(e.g, e.l); return !pfStartsToday(e.g, e.l) && ((x.out === 'w' && !x.wip && !(num(x.qty) > 0)) || (outOf(e.g, e.l) === '' && startedB(e.l))); });
-    const s = its.reduce((a, e) => { const x = lineX(e.g, e.l); return a + (x.out === 'w' ? num(x.qty) : 0); }, 0), pend = pendR || qm;
-    return { name: 'NMR Mandays', club, pend, n: 0, sub: '', cls: pend ? 'p' : s ? 'd' : 'n', txt: pend ? 'Pending' : s ? fmt(s) + ' Mandays' : 'No Labour ' + dsh(PD()) };
+    const badA = nm.added.some(r => !nmBlankA(r) && (!nmOkA(r) || !r.okNew));
+    const s = its.reduce((a, e) => { const x = lineX(e.g, e.l); return a + (x.out === 'w' ? num(x.qty) : 0); }, 0), pend = pendR || qm || badA;
+    return { name: 'NMR Mandays', club, pend, n: 0, sub: '', cls: pend ? 'p' : s ? 'd' : 'n', txt: badA ? 'Row Incomplete' : pend ? 'Pending' : s ? fmt(s) + ' Mandays' : 'No Labour ' + dsh(PD()) };
   }
   // ---- location list (the whole tree, any level) ----
   async function nmLocLoad() {
@@ -9175,38 +9245,37 @@ const DPR = (function () {
   function nmLev(a, b) { if (a === b) return 0; if (Math.abs(a.length - b.length) > 2) return 9; const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; for (let j = 1; j <= b.length; j++) m[i][j] = i ? Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return m[a.length][b.length]; }
   function nmTexts(skip) {   // every Work Involved used on this project, plus the ones on this sheet
     const by = new Map(); (nmSt().texts || []).forEach(x => by.set(String(x.t).toLowerCase(), { t: x.t, n: num(x.n) }));
-    nmSt().rows.forEach((r, i) => { if (i === skip) return; const t = String(r.wv || '').trim(); if (!t) return; const k = t.toLowerCase(); if (!by.has(k)) by.set(k, { t, n: 0 }); });
+    nmSt().rows.map((r, i) => [r, i]).concat(nmSt().added.map((r, i) => [r, 1000 + i])).forEach(([r, i]) => { if (i === skip) return; const t = String(r.wv || '').trim(); if (!t) return; const k = t.toLowerCase(); if (!by.has(k)) by.set(k, { t, n: 0 }); });
     return [...by.values()].sort((a, b) => b.n - a.n || pfNatCmp(a.t, b.t));
   }
   function nmNear(i) {   // an existing entry this row's text is a slip of (never the same text)
-    const r = nmSt().rows[i]; if (!r || r.okNew) return null; const q = String(r.work || '').trim().toLowerCase(); if (q.length < 4) return null; const all = nmTexts(i);
+    const r = nmRow(i); if (!r || r.okNew) return null; const q = String(r.work || '').trim().toLowerCase(); if (q.length < 4) return null; const all = nmTexts(i);
     if (all.some(x => x.t.toLowerCase() === q)) return null;
     let best = null, bd = 9; all.forEach(x => { const d = nmLev(q, x.t.toLowerCase()); if (d > 0 && d <= 2 && d < bd) { best = x; bd = d; } }); return best;
   }
   function nmSug(i) {
-    const r = nmSt().rows[i], q = String(r.work || '').trim(), all = nmTexts(i), ql = q.toLowerCase();
+    const r = nmRow(i), q = String(r.work || '').trim(), all = nmTexts(i), ql = q.toLowerCase();
     const list = (q ? all.filter(x => x.t.toLowerCase() !== ql && fz(x.t, q)) : all).slice(0, 8), exact = all.some(x => x.t.toLowerCase() === ql);
     return list.map(x => `<button type="button" onmousedown="DPR.nmUse(${i},'${cdQ(x.t)}')">${esc(x.t)}${x.n ? `<span>Used ${x.n} Time${x.n === 1 ? '' : 's'}</span>` : ''}</button>`).join('') + (q && !exact && !nmNear(i) ? `<button type="button" class="nw" onmousedown="DPR.nmKeep(${i})">＋ Add “${esc(tcase(q))}”</button>` : '');
   }
   // ---- handlers ----
   function nmUi(i, k) { const u = S.nmUi; S.nmUi = u && u.i === i && u.k === k ? null : { i, k, q: '' }; if (S.nmUi && k === 'loc') nmLocLoad(); ecPaint(); if (S.nmUi && k === 'loc') setTimeout(() => { const el = document.querySelector('#dprEc [data-k="nmlq"]'); if (el) { el.value = ''; el.focus(); } }, 30); }
   function nmLq(v) { if (S.nmUi) { S.nmUi.q = v; ecPaint(); } }
-  function nmPick(i, id) { const r = nmSt().rows[i], n = (S.nmLocs || []).find(x => x.id === id); if (!r || !n) return; r.loc = n.id; r.locName = n.name; r.locPath = n.path; S.nmUi = null; nmTouch('lab'); }
+  function nmPick(i, id) { const r = nmRow(i), n = (S.nmLocs || []).find(x => x.id === id); if (!r || !n) return; r.loc = n.id; r.locName = n.name; r.locPath = n.path; S.nmUi = null; nmTouch(nmPt(i)); }
   function nmWf(i) { if (!(S.nmUi && S.nmUi.k === 'work' && S.nmUi.i === i)) { S.nmUi = { i, k: 'work' }; ecPaint(); } }
-  function nmW(i, v, pos) { const r = nmSt().rows[i]; if (!r) return; r.work = v; r.okNew = false; nmSt().dirty = true; S.nmUi = { i, k: 'work' }; ecPaint();
+  function nmW(i, v, pos) { const r = nmRow(i); if (!r) return; r.work = v; r.okNew = false; nmSt().dirty = true; S.nmUi = { i, k: 'work' }; ecPaint();
     const el = document.querySelector('#dprEc [data-k="nmw' + i + '"]'); if (el) { if (el.value !== v) el.value = v; if (document.activeElement !== el) el.focus(); try { const p = pos == null ? v.length : pos; el.setSelectionRange(p, p); } catch (e) { /* not a text field */ } } }
-  function nmWb(i) { setTimeout(() => { const r = nmSt().rows[i]; if (!r) return; const a = document.activeElement; if (a && a.dataset && a.dataset.k === 'nmw' + i) return;
+  function nmWb(i) { setTimeout(() => { const r = nmRow(i); if (!r) return; const a = document.activeElement; if (a && a.dataset && a.dataset.k === 'nmw' + i) return;
       const all = nmTexts(i), t = tcase(r.work), hit = all.find(x => x.t.toLowerCase() === t.toLowerCase()); r.work = r.wv = hit ? hit.t : t; if (hit) r.okNew = true;
-      if (S.nmUi && S.nmUi.k === 'work' && S.nmUi.i === i) S.nmUi = null; nmTouch('lab'); }, 160); }
-  function nmUse(i, t) { const r = nmSt().rows[i]; if (!r) return; r.work = r.wv = t; r.okNew = true; S.nmUi = null; nmTouch('lab'); }
-  function nmKeep(i) { const r = nmSt().rows[i]; if (!r) return; r.work = r.wv = tcase(r.work); r.okNew = true; S.nmUi = null; nmTouch('lab'); }
-  function nmSet(i, k, v) { const r = nmSt().rows[i]; if (!r) return; r[k] = v; nmTouch('lab'); }
+      if (S.nmUi && S.nmUi.k === 'work' && S.nmUi.i === i) S.nmUi = null; nmTouch(nmPt(i)); }, 160); }
+  function nmUse(i, t) { const r = nmRow(i); if (!r) return; r.work = r.wv = t; r.okNew = true; S.nmUi = null; nmTouch(nmPt(i)); }
+  function nmKeep(i) { const r = nmRow(i); if (!r) return; r.work = r.wv = tcase(r.work); r.okNew = true; S.nmUi = null; nmTouch(nmPt(i)); }
+  function nmSet(i, k, v) { const r = nmRow(i); if (!r) return; r[k] = v; nmTouch(nmPt(i)); }
   function nmH(i, wid, v) { const r = nmSt().rows[i]; if (!r) return; const n = Math.max(0, Math.round(num(v))); if (n > 0) r.h[wid] = n; else delete r.h[wid]; nmTouch('lab'); }
-  function nmDel(i) { nmSt().rows.splice(i, 1); S.nmUi = null; nmTouch('lab'); }
+  function nmDel(i) { if (i >= 1000) nmSt().added.splice(i - 1000, 1); else nmSt().rows.splice(i, 1); S.nmUi = null; nmTouch(nmPt(i)); }
   function nmAdd() { const nm = nmSt(), last = nm.rows[nm.rows.length - 1], its = nmItems(), wo = its.length ? woOf(its[0].g) : null, c0 = its.length ? ((dOf(its[0].g).cons[0] || {}).con || '') : '';
     nm.rows.push({ id: nmUid(), loc: '', locName: '', locPath: '', work: '', wv: '', con: last ? last.con : (c0 || (wo ? wo.contractor_code : '')), h: {}, okNew: false }); S.nmUi = null; nm.dirty = true; ecPaint();
     setTimeout(() => { const bd = document.querySelector('#dprEc .ec-bd'); if (bd) bd.scrollTop = bd.scrollHeight; }, 30); }
-  function nmM(i, wid, v) { const r = nmSt().prev[i]; if (!r) return; r.m[wid] = v === '' || v == null ? '' : Math.max(0, nmR3(v)); nmTouch('prog'); }
   function nmX(wid, v) { nmExtraInit(); nmSt().extra[wid] = v === '' || v == null ? '' : Math.max(0, nmR3(v)); nmTouch('prog'); }
   function nmNo() { nmItems().forEach(({ g, l }) => { if (finT(g, l)) return; const t = tOf(g, l); if (t.out !== 'w') { t.out = 'n'; t.rc = ''; } markDirty(g); }); S.nmUi = null; redraw(); }
   function nmHi() { S.nmUi = S.nmUi && S.nmUi.k === 'h' ? null : { k: 'h', i: -1 }; ecPaint(); }
@@ -9217,8 +9286,13 @@ const DPR = (function () {
     for (let i = 0; i < rows.length; i++) { const r = rows[i], lab = 'NMR Row ' + (i + 1) + (r.wv ? ' (' + r.wv + ')' : '');
       if (!r.loc) { toast(lab + ' — Pick The Location', 'warn'); return false; } if (!String(r.wv || r.work || '').trim()) { toast(lab + ' — Enter The Work Involved', 'warn'); return false; }
       if (!r.con) { toast(lab + ' — Pick The Contractor', 'warn'); return false; } if (!(nmRowHeads(r) > 0)) { toast(lab + ' — Enter The Labours', 'warn'); return false; } }
-    const mandays = []; nm.prev.forEach(r => Object.entries(r.h || {}).forEach(([w, n]) => { if (num(n) > 0 && r.m[w] !== '' && r.m[w] != null) mandays.push({ row_id: r.id, work_id: w, mandays: num(r.m[w]) }); }));
-    try { await rpc('rpc_dpr_nmr_save', { p_submission_id: S.sub.id, p: { rows: rows.map(r => ({ id: r.id, loc_node_id: r.loc, work: r.wv || tcase(r.work), contractor: r.con, heads: r.h })), mandays } }); nm.dirty = false; return true; }
+    const mandays = []; nm.prev.forEach(r => Object.keys(r.p || {}).forEach(w => { const f = nmFill(r.p[w]); if (f.length) mandays.push(Object.assign({ row_id: r.id, work_id: w, mandays: num(nmMv(r, w)) }, (r.one || {})[w] && f.length === 1 ? {} : { parts: f.map(num) })); }));
+    const added = nm.added.filter(r => !nmBlankA(r));
+    for (let i = 0; i < added.length; i++) { const r = added[i], lab = 'Added Row ' + (i + 1) + (r.wv ? ' (' + r.wv + ')' : '');
+      if (!r.loc) { toast(lab + ' — Pick The Location', 'warn'); return false; } if (!String(r.wv || r.work || '').trim()) { toast(lab + ' — Enter The Work Involved', 'warn'); return false; }
+      if (!r.con) { toast(lab + ' — Pick The Contractor', 'warn'); return false; } if (!Object.keys(r.p || {}).some(w => num(nmMv(r, w)) > 0)) { toast(lab + ' — Enter The Mandays', 'warn'); return false; } }
+    const addP = added.map(r => { const m = {}; Object.keys(r.p || {}).forEach(w => { const f = nmFill(r.p[w]).map(num); if (f.length) m[w] = f; }); return { id: r.id, loc_node_id: r.loc, work: r.wv || tcase(r.work), contractor: r.con, mandays: m }; });
+    try { await rpc('rpc_dpr_nmr_save', { p_submission_id: S.sub.id, p: { rows: rows.map(r => ({ id: r.id, loc_node_id: r.loc, work: r.wv || tcase(r.work), contractor: r.con, heads: r.h })), mandays, added: addP } }); nm.dirty = false; return true; }
     catch (e) { toast(err(e, 'Could Not Save The NMR Rows'), 'error', 9000); return false; }
   }
   // ---- the pop-up ----
@@ -9248,16 +9322,28 @@ const DPR = (function () {
         b += `<button type="button" class="nm-add" onclick="DPR.nmAdd()">＋ Add Location · Work</button>`;
       }
     } else {
-      b += `<div class="nm-tr">${cols.map(c => { const x = lineX(c.g, c.l), d = x.out === 'w' ? num(x.qty) : 0, used = cumBase(c.l) + d, est = num(c.l.est_qty); return `<div class="tc ${est > 0 && used > est + 0.0005 ? 'ov' : ''}"><b>${esc(c.name)}</b><i>${fmt(d)} Mandays ${esc(dsh(PD()))}</i><i>Used ${fmt(used)} / ${fmt(est)}</i>${nmVar(est, used)}</div>`; }).join('')}</div>`;
-      const rows = nm.prev.map((r, i) => ({ r, i })).filter(z => nmRowHeads(z.r) > 0), exW = cols.filter(c => !nmPrevHas(c.wid) && ((nm.extra[c.wid] !== undefined && nm.extra[c.wid] !== '') || (lineX(c.g, c.l).out === 'w' && !pfStartsToday(c.g, c.l) && startedB(c.l))));
-      b += rows.map(({ r, i }) => { const pend = cols.some(c => num(r.h[c.wid]) > 0 && (r.m[c.wid] === '' || r.m[c.wid] == null));
-        return `<div class="nm-prow ${pend ? 'pd' : ''}"><div class="tt"><b>${esc(r.work)}</b><small>${esc(pathTail(r.locPath))} · ${esc(conName(r.con))}${r.date !== PD() ? ' · ' + esc(dsh(r.date)) : ''}</small></div><div class="nm-ts">${cols.map((c, k) => num(r.h[c.wid]) > 0
-          ? `<div class="nm-f num ${r.m[c.wid] === '' || r.m[c.wid] == null ? 'pd' : ''}"><label>${esc(c.name)} · ${fmt(r.h[c.wid])} Lab.</label>${ro ? `<span class="ro">${r.m[c.wid] === '' || r.m[c.wid] == null ? '—' : fmt(r.m[c.wid])}</span>` : `<input type="number" inputmode="decimal" min="0" step="any" placeholder="Mandays" data-k="nmm${i}_${k}" value="${r.m[c.wid] === '' || r.m[c.wid] == null ? '' : num(r.m[c.wid])}" onchange="DPR.nmM(${i},'${c.wid}',this.value)">`}</div>`
-          : `<div class="nm-f num off"><label>${esc(c.name)}</label><span class="ro">—</span></div>`).join('')}</div></div>`; }).join('');
+      const hd = c => nm.prev.reduce((s, r) => s + (r.date === PD() ? num(r.h[c.wid]) : 0), 0);
+      b += `<div class="nm-tr">${cols.map(c => { const x = lineX(c.g, c.l), d = x.out === 'w' ? num(x.qty) : 0, used = cumBase(c.l) + d, est = num(c.l.est_qty); return `<div class="tc ${est > 0 && used > est + 0.0005 ? 'ov' : ''}"><b>${esc(c.name)}</b><i>${fmt(hd(c))} Lab. · ${fmt(d)} Mandays</i><i>Used ${fmt(used)} / ${fmt(est)}</i>${nmVar(est, used)}</div>`; }).join('')}</div>`;
+      const rows = nm.prev.map((r, i) => ({ r, i })), exW = cols.filter(c => !nmPrevHas(c.wid) && ((nm.extra[c.wid] !== undefined && nm.extra[c.wid] !== '') || (lineX(c.g, c.l).out === 'w' && !nm.added.some(r => nmMv(r, c.wid) !== '') && !pfStartsToday(c.g, c.l) && startedB(c.l))));
+      if (rows.length) b += `<div class="nm-sh">${rows.every(z => z.r.date === PD()) ? 'Reported On ' + esc(dsh(PD())) : 'Reported Earlier'}</div>`;
+      b += rows.map(({ r, i }) => { const pend = cols.some(c => num(r.h[c.wid]) > 0 && nmMiss(r, c.wid));
+        return `<div class="nm-prow ${pend ? 'pd' : ''}"><div class="tt"><b>${esc(r.work)}</b><small>${esc(pathTail(r.locPath))} · ${esc(conName(r.con))}${r.date !== PD() ? ' · ' + esc(dsh(r.date)) : ''}</small></div>${nmTls('p', i, r, cols, ro)}</div>`; }).join('');
       if (exW.length) b += `<div class="nm-prow"><div class="tt"><b>Not In Rows</b><small>Mandays Of ${esc(dsh(PD()))} With No Location · Work Row</small></div><div class="nm-ts">${cols.map((c, k) => exW.indexOf(c) >= 0
           ? `<div class="nm-f num"><label>${esc(c.name)}</label>${ro ? `<span class="ro">${fmt(nm.extra[c.wid])}</span>` : `<input type="number" inputmode="decimal" min="0" step="any" placeholder="Mandays" data-k="nmx${k}" value="${nm.extra[c.wid] === '' || nm.extra[c.wid] == null ? '' : num(nm.extra[c.wid])}" onchange="DPR.nmX('${c.wid}',this.value)">`}</div>`
           : `<div class="nm-f num off"><label>${esc(c.name)}</label><span class="ro">—</span></div>`).join('')}</div></div>`;
-      if (!rows.length && !exW.length) b += `<div class="d2-empty"><b>No NMR Labour On ${esc(dsh(PD()))}</b></div>`;
+      if (!ro || nm.added.length) b += `<div class="nm-sh">Added Next Day · Shifted Or Extra Work</div>`;
+      b += nm.added.map((r, j) => { const i = 1000 + j, near = ro ? null : nmNear(i), open = ui && ui.i === i ? ui.k : '';
+        if (ro) return `<div class="nm-prow ad"><div class="tt"><b>${esc(r.wv || r.work)}</b><small>${esc(pathTail(r.locPath))} · ${esc(conName(r.con))}</small></div>${nmTls('a', j, r, cols, true)}</div>`;
+        let dd = '';
+        if (open === 'loc') { const q = ui.q || '', L = (S.nmLocs || []).filter(x => fz(x.path, q)).slice(0, 80);
+          dd = `<div class="nm-dd"><div class="q"><input data-k="nmlq" placeholder="Search Location" autocomplete="off" oninput="DPR.nmLq(this.value)"></div><div class="ls">${!S.nmLocs ? '<div class="mt">Loading…</div>' : L.length ? L.map(x => `<button type="button" onclick="DPR.nmPick(${i},'${x.id}')">${x.up ? `<small>${esc(x.up)} ›</small> ` : ''}${esc(x.name)}</button>`).join('') : '<div class="mt">No Match</div>'}</div></div>`; }
+        const sg = open === 'work' ? nmSug(i) : '';
+        return `<div class="nm-arow ${nmOkA(r) && !near ? '' : 'new'}"><div class="nm-top"><div class="nm-f loc"><label>Location</label><button type="button" class="nm-sel ${r.loc ? '' : 'ph'}" title="${esc(r.locPath)}" onclick="DPR.nmUi(${i},'loc')"><span>${r.loc ? esc(pathTail(r.locPath) || r.locName) : 'Pick Location'}</span><i>▾</i></button>${dd}</div>
+          <div class="nm-f work"><label>Work Involved</label><input data-k="nmw${i}" value="${esc(r.work)}" placeholder="Type Or Pick" maxlength="120" autocomplete="off" onfocus="DPR.nmWf(${i})" oninput="DPR.nmW(${i},this.value,this.selectionStart)" onblur="DPR.nmWb(${i})">${sg ? `<div class="nm-dd"><div class="ls">${sg}</div></div>` : ''}${near ? `<div class="nm-wn">Looks Like <b>${esc(near.t)}</b>${near.n ? ' · Used ' + near.n + ' Time' + (near.n === 1 ? '' : 's') : ''}<div><button type="button" class="ok" onmousedown="DPR.nmUse(${i},'${cdQ(near.t)}')">Use ${esc(near.t)}</button><button type="button" onmousedown="DPR.nmKeep(${i})">Add As New</button></div></div>` : ''}</div>
+          <div class="nm-f cn"><label>Contractor</label><select data-k="nmc${i}" onchange="DPR.nmSet(${i},'con',this.value)"><option value="">Pick…</option>${[...new Set((S._cons || []).concat(r.con ? [r.con] : []))].map(c => `<option value="${esc(c)}" ${c === r.con ? 'selected' : ''}>${esc(conName(c))}</option>`).join('')}</select></div></div>
+          ${nmTls('a', j, r, cols, false)}<button type="button" class="nm-x" title="Remove This Row" onclick="DPR.nmDel(${i})">✕</button></div>`; }).join('');
+      if (!ro) b += `<button type="button" class="nm-add" onclick="DPR.nmAddA()">＋ Add Location · Work</button>`;
+      else if (!rows.length && !exW.length && !nm.added.length) b += `<div class="d2-empty"><b>No NMR Labour On ${esc(dsh(PD()))}</b></div>`;
     }
     return `<div class="ec-md nm-md">${head}<div class="ec-bd nm ${ui && (ui.k === 'loc' || ui.k === 'work') ? 'ddo' : ''}">${b}</div>${foot}</div>`;
   }
@@ -9268,12 +9354,12 @@ const DPR = (function () {
   }
   function nmTblPrg(cols) {
     const nm = nmSt(); cols = cols || nmCols(); if (!cols.length) return ''; nmExtraInit();
-    const rows = nm.prev.filter(r => cols.some(c => num(r.h[c.wid]) > 0 && r.m[c.wid] !== '' && r.m[c.wid] != null)), ex = cols.some(c => num(nm.extra[c.wid]) > 0);
-    const dq = c => { const x = lineX(c.g, c.l); return x.out === 'w' ? num(x.qty) : 0; }, cell = (r, c) => num(r.h[c.wid]) > 0 ? `${fmt(r.h[c.wid])} <span class="an-mut">·</span> ${r.m[c.wid] === '' || r.m[c.wid] == null ? '—' : '<b>' + fmt(r.m[c.wid]) + '</b>'}` : '<span class="an-mut">·</span>';
+    const dq = c => { const x = lineX(c.g, c.l); return x.out === 'w' ? num(x.qty) : 0; }, mOf = r => { const m = {}; cols.forEach(c => { const v = nmMv(r, c.wid); if (v !== '') m[c.wid] = v; }); return m; };
+    const rows = nm.prev.filter(r => cols.some(c => nmMv(r, c.wid) !== '')).map(r => ({ locPath: r.locPath, work: r.work, conTxt: r.con ? conName(r.con) : '', date: r.date, added: false, h: r.h, p: r.p, m: mOf(r) }))
+      .concat(nm.added.filter(r => nmOkA(r)).map(r => ({ locPath: r.locPath, work: r.wv || r.work, conTxt: r.con ? conName(r.con) : '', date: PD(), added: true, h: {}, p: r.p, m: mOf(r) })));
+    const ex = cols.some(c => num(nm.extra[c.wid]) > 0);
     if (!rows.length && !ex && !cols.some(c => cumBase(c.l) > 0)) return '';
-    return `<div class="an-x"><table class="an-t nm-t"><thead><tr><th>Location</th><th>Work Involved</th>${cols.map(c => `<th class="n">${esc(c.name)}<small>Labours · Mandays</small></th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td title="${esc(r.locPath)}">${esc(pathTail(r.locPath))}</td><td><b>${esc(r.work)}</b>${r.con ? ` <span class="cp">${esc(erCsh(conName(r.con)))}</span>` : ''}${r.date !== PD() ? ` <span class="an-mut">${esc(dsh(r.date))}</span>` : ''}</td>${cols.map(c => `<td class="n">${cell(r, c)}</td>`).join('')}</tr>`).join('')}${ex ? `<tr><td colspan="2">Not In Rows</td>${cols.map(c => `<td class="n">${num(nm.extra[c.wid]) > 0 ? '<b>' + fmt(nm.extra[c.wid]) + '</b>' : '<span class="an-mut">·</span>'}</td>`).join('')}</tr>` : ''}
-      <tr class="tot"><td colspan="2">Mandays ${esc(dsh(PD()))}</td>${cols.map(c => `<td class="n">${fmt(dq(c))}</td>`).join('')}</tr><tr><td colspan="2">Estimate</td>${cols.map(c => `<td class="n">${fmt(c.l.est_qty)}</td>`).join('')}</tr><tr><td colspan="2">Used Till ${esc(dsh(PD()))}</td>${cols.map(c => `<td class="n">${fmt(cumBase(c.l) + dq(c))}</td>`).join('')}</tr>
-      <tr class="tot"><td colspan="2">Variation</td>${cols.map(c => { const est = num(c.l.est_qty), u = cumBase(c.l) + dq(c), v = nmR3(u - est); return `<td class="n ${est > 0 && v > 0.0005 ? 'nm-ov' : ''}">${!(est > 0) ? '—' : v > 0.0005 ? '+' + fmt(v) + ' Over · +' + Math.round(v / est * 100) + '%' : fmt(-v) + ' Left'}</td>`; }).join('')}</tr></tbody></table></div>`;
+    return nmPrgT(cols.map(c => ({ wid: c.wid, name: c.name, est: num(c.l.est_qty), used: cumBase(c.l) + dq(c) })), rows, { pd: PD(), extra: nm.extra, usedLbl: 'Used Till ' + dsh(PD()) });
   }
   const nmRev = t => { const cols = nmCols(allLines().filter(({ g, l }) => nmL(g, l))); if (!cols.length) return ''; const tb = t === 'lab' ? nmTblLab(cols) : nmTblPrg(cols); return tb ? `<div class="an-sec"><h3>NMR · ${t === 'lab' ? 'Labour By Location · Work' : 'Mandays By Location · Work'}</h3><span class="an-cnt">${t === 'lab' ? fmt(nmSt().rows.reduce((s, r) => s + nmRowHeads(r), 0)) + ' Labours' : fmt(cols.reduce((s, c) => { const x = lineX(c.g, c.l); return s + (x.out === 'w' ? num(x.qty) : 0); }, 0)) + ' Mandays'}</span></div>` + tb : ''; };
 
@@ -9875,12 +9961,13 @@ const DPR = (function () {
   }
   function nmDayM(sid, acc) {   // sid = one report, acc = accepted reports only (what a published DPR carries)
     const D = (S.nmDay || {})[S.mProg]; if (!D || D.err) return null; const ok = r => (!sid || r.submission_id === sid) && (!acc || r.status === 'Accepted');
-    const lab = (D.labour || []).filter(ok), prg = (D.progress || []).filter(ok), on = new Set(); lab.concat(prg).forEach(r => Object.keys(r.heads || {}).forEach(w => { if (num(r.heads[w]) > 0) on.add(w); }));
+    const lab = (D.labour || []).filter(ok), prg = (D.progress || []).filter(ok), on = new Set(); lab.concat(prg).forEach(r => { Object.keys(r.heads || {}).forEach(w => { if (num(r.heads[w]) > 0) on.add(w); }); Object.keys(r.mandays || {}).forEach(w => on.add(w)); });
     const cols = (D.works || []).filter(w => on.has(w.work_id)).map(w => ({ wid: w.work_id, name: tcase(nmTrade({ work_id: w.work_id, activity: w.activity }).name), est: num(w.est_qty), used: num(w.used) }));
     return { lab, prg, cols, pd: D.progress_date || addDays(S.mProg, -1) };
   }
   function nmDayTbl(kind, M, pr, phone) {   // pr = for print (plain table, fixed columns)
     const C = M.cols, rows = kind === 'lab' ? M.lab : M.prg; if (!C.length || !rows.length) return '';
+    if (kind !== 'lab') return nmPrgT(C, rows.map(r => ({ locPath: r.loc_path || r.loc_name || '', work: r.work, conTxt: r.contractor_name || r.contractor || '', date: r.work_date, added: !!r.added, h: r.heads || {}, p: r.parts || {}, m: r.mandays || {} })), { pr, phone, pd: M.pd, usedLbl: 'Used Till Date · Accepted' });   // v5.21.2 · Labours and Mandays apart, each worker's figure, rows added the next day
     const hs = r => C.reduce((s, c) => s + num((r.heads || {})[c.wid]), 0), dot = pr ? '·' : '<span class="an-mut">·</span>', wrap = pr ? ' style="white-space:normal"' : '';
     const con = r => r.contractor_name || r.contractor ? (pr ? ` <small class="ctr" style="display:inline;white-space:normal">· ${esc(r.contractor_name || r.contractor)}</small>` : ` <span class="cp">${esc(erCsh(r.contractor_name || r.contractor))}</span>`) : '';
     const cg = pr ? `<colgroup><col style="width:${phone ? 24 : 22}%"><col>${C.map(() => `<col style="width:${phone ? 15 : 12}%">`).join('')}${kind === 'lab' ? `<col style="width:${phone ? 11 : 8}%">` : ''}</colgroup>` : '';
@@ -9889,11 +9976,6 @@ const DPR = (function () {
     if (kind === 'lab') {
       h = `<tr><th>Location</th><th>Work Involved</th>${C.map(c => `<th class="n">${esc(c.name)}</th>`).join('')}<th class="n">Total</th></tr>` + rows.map(r => `<tr>${loc(r)}<td${wrap}><b>${esc(r.work)}</b>${con(r)}</td>${C.map(c => `<td class="n">${num((r.heads || {})[c.wid]) > 0 ? fmt(r.heads[c.wid]) : dot}</td>`).join('')}<td class="n">${fmt(hs(r))}</td></tr>`).join('')
         + `<tr class="tot"><td colspan="2">Total</td>${C.map(c => `<td class="n">${fmt(rows.reduce((s, r) => s + num((r.heads || {})[c.wid]), 0))}</td>`).join('')}<td class="n">${fmt(rows.reduce((s, r) => s + hs(r), 0))}</td></tr>`;
-    } else {
-      const md = (r, c) => (r.mandays || {})[c.wid], day = c => rows.reduce((s, r) => s + num(md(r, c)), 0);
-      h = `<tr><th>Location</th><th>Work Involved</th>${C.map(c => `<th class="n">${esc(c.name)}${pr ? '' : '<small>Labours · Mandays</small>'}</th>`).join('')}</tr>` + rows.map(r => `<tr>${loc(r)}<td${wrap}><b>${esc(r.work)}</b>${con(r)}${r.work_date && r.work_date !== M.pd ? ` <span class="an-mut">${esc(dsh(r.work_date))}</span>` : ''}</td>${C.map(c => `<td class="n">${num((r.heads || {})[c.wid]) > 0 ? fmt(r.heads[c.wid]) + ' · ' + (md(r, c) == null ? '—' : '<b>' + fmt(md(r, c)) + '</b>') : dot}</td>`).join('')}</tr>`).join('')
-        + `<tr class="tot"><td colspan="2">Mandays ${esc(dsh(M.pd))}${pr ? ' <small class="ctr" style="display:inline">Labours · Mandays Above</small>' : ''}</td>${C.map(c => `<td class="n">${fmt(day(c))}</td>`).join('')}</tr><tr><td colspan="2">Estimate</td>${C.map(c => `<td class="n">${fmt(c.est)}</td>`).join('')}</tr><tr><td colspan="2">Used Till Date · Accepted</td>${C.map(c => `<td class="n">${fmt(c.used)}</td>`).join('')}</tr>`
-        + `<tr class="tot"><td colspan="2">Variation</td>${C.map(c => { const v = nmR3(c.used - c.est), ov = c.est > 0 && v > 0.0005; return `<td class="n ${ov ? 'nm-ov' : ''}"${ov && pr ? ' style="color:#b91c1c;white-space:normal"' : pr ? ' style="white-space:normal"' : ''}>${!(c.est > 0) ? '—' : ov ? '+' + fmt(v) + ' Over · +' + Math.round(v / c.est * 100) + '%' : fmt(-v) + ' Left'}</td>`; }).join('')}</tr>`;
     }
     return pr ? `<table>${cg}${h}</table>` : `<div class="an-x"><table class="an-t nm-t"><thead>${h.slice(0, h.indexOf('</tr>') + 5)}</thead><tbody>${h.slice(h.indexOf('</tr>') + 5)}</tbody></table></div>`;
   }
@@ -10156,7 +10238,7 @@ const DPR = (function () {
     npAdd, npAddGo, npDel, npStep, npCon, npLocDel, npLocPick, npLocFilter, npLocTick,
     catTick, catTickMany, catOpen, catView, catShowAll, catAllOpen, catClear, catGo, catFloor, catTower, catPkg, catBack, gridOpen,
     startOpen, startSearch, startLoc, startBack, startTog, startTick, startTickMany, startGo,
-    ecOpen, ecShut, ecNext, ecPend, ecOldTog, nmUi, nmLq, nmPick, nmWf, nmW, nmWb, nmUse, nmKeep, nmSet, nmH, nmDel, nmAdd, nmM, nmX, nmNo, nmHi, nmRc, erTab, pfFloor, pfUnit, pfSub, pfGrp, pfCrew, pfGo, pfCal, pfCalMove, pfFind, pfMenu, pfAdd, pfAddQ, pfTab, labW, labSame, labOut, labReason, labUnitTog, labSubTog, labHead, labTrade, labRest, labFold, pfOpen, pfMore, pfRib, pfRibAt, hcOpen, hcSet, hcTog, hcGo, scMode, scTick, scGo, scSplit, scWork, hovNew, hovBack, hovSet, hovAll, hovTick, hovGo, hovReturn, hovRetTick, hovRetGo, catConfirm, seqQ, seqScope, seqExp, seqRow, seqBar, seqIn, seqDiscard, seqSave,   // v5.4 · phone flow
+    ecOpen, ecShut, ecNext, ecPend, ecOldTog, nmUi, nmLq, nmPick, nmWf, nmW, nmWb, nmUse, nmKeep, nmSet, nmH, nmDel, nmAdd, nmP, nmPa, nmAddA, nmX, nmNo, nmHi, nmRc, erTab, pfFloor, pfUnit, pfSub, pfGrp, pfCrew, pfGo, pfCal, pfCalMove, pfFind, pfMenu, pfAdd, pfAddQ, pfTab, labW, labSame, labOut, labReason, labUnitTog, labSubTog, labHead, labTrade, labRest, labFold, pfOpen, pfMore, pfRib, pfRibAt, hcOpen, hcSet, hcTog, hcGo, scMode, scTick, scGo, scSplit, scWork, hovNew, hovBack, hovSet, hovAll, hovTick, hovGo, hovReturn, hovRetTick, hovRetGo, catConfirm, seqQ, seqScope, seqExp, seqRow, seqBar, seqIn, seqDiscard, seqSave,   // v5.4 · phone flow
     mpMenu, mpCal, mpCalMove, mpRet, mpQuick,   // v5.5 · manager phone flow
     anTab, anSort, anQ, anNr, anReload, anEng, anFlagT, anOpen, anJump, anAccept, anRet, anRetQ, anRetNote, anRetGo,   // v5.17 · manager Analysis · v5.18 review through it
     repOpen, preview, prevClose, submitGo, sheetClose, fsFind, fsGo, flatSet, retrieveAsk, retrieveGo, cdGo, cardsSet, cdFoldAll, cdFold, cdRowTog, rvCards, mCards, cdPkgTog, cdOvTog, holdOpen, holdEditOpen, holdSet, holdGo, resumeAsk, resumeGo, resumeAll, resumeAllGo, wTog, wGo, wF, wPdf,   // v5.3 · M49 Waiting / On Hold   // v166 · Cards · v166.2 cdRowTog · C4 cdOvTog

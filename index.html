@@ -14782,12 +14782,10 @@ async function viewHO(hoNum) {
   if (perms.canCreateHO && st === 'Rejected - Correction') {
     actionBtns += `<button class="btn btn-warn" onclick="closeModal();reviseHO('${esc(hoNum)}')">✎ Revise &amp; Resubmit</button> `;
   }
-  if (perms.canShortCloseHO && st === 'Active') {
+  if (perms.canShortCloseHO && st === 'Active' && !_amwState(h)) {   // v219.2 · M136: no close while an amendment is live
     actionBtns += `<button class="btn btn-warn" onclick="closeModal();shortCloseHO('${esc(hoNum)}')">Short-Close</button> `;
-  }
-  if (perms.canShortCloseHO && st === 'Active') {
     actionBtns += `<button class="btn btn-danger" onclick="closeModal();cancelHO('${esc(hoNum)}')">Cancel HO</button> `;
-  }
+  } else if (perms.canShortCloseHO && st === 'Active') actionBtns += '<span class="muted" style="font-size:12px;align-self:center;">Amendment In Progress — Cancel It To Short-Close Or Cancel</span> ';
 
   openModal(`<h3>HO — ${esc(_amwDocLabel('HO', h))}${_amwListBadge(h)}</h3>
     ${approvalBanner}
@@ -18451,10 +18449,10 @@ async function viewWO(woNum) {
   if (perms.canCreateWO && st === 'Rejected - Correction') {
     actionBtns += `<button class="btn btn-warn" onclick="closeModal();reviseWO('${esc(woNum)}')">✎ Revise &amp; Resubmit</button> `;
   }
-  if (perms.canApproveWO && st === 'Active') {
+  if (perms.canApproveWO && st === 'Active' && !_amwState(h)) {   // v219.2 · M136: no close while an amendment is live
     actionBtns += `<button class="btn btn-warn" onclick="closeModal();shortCloseWO('${esc(woNum)}')">Short-Close</button> `;
     actionBtns += `<button class="btn btn-danger" onclick="closeModal();terminateWO('${esc(woNum)}')">Terminate</button> `;
-  }
+  } else if (perms.canApproveWO && st === 'Active') actionBtns += '<span class="muted" style="font-size:12px;align-self:center;">Amendment In Progress — Cancel It To Short-Close Or Terminate</span> ';
 
   openModal(`<h3>WO — ${esc(_amwDocLabel('WO', h))}${_amwListBadge(h)}</h3>
     ${approvalBanner}
@@ -32299,6 +32297,7 @@ function _amwBanner(doc, h, hist){
       +(admin?'<br><span class="muted" style="font-size:12px;">Open for amendment attaches this request — the requested quantities are pre-filled on the draft; the '+(doc==='WO'?'Contracts':'Contracts')+' Executive sets the rate and may move the location.</span>':'')+'</div></div>';
   }
   if(!st) return '';
+  if(_amwOrderClosed(h)) return '<div class="amd-banner warn"><span class="i"></span><div><b>'+doc+' is '+esc(h['Status']||h.status)+' — this amendment can no longer be edited or approved.</b> An Admin should cancel it.</div></div>';   // v219.2 · M136
   const live=(hist&&hist.live)||{}; const rv=_amwRev(h)+1;
   const who=[live.opened_by?'opened by '+esc(live.opened_by):'', live.opened_at?fmtDateShort(live.opened_at):''].filter(Boolean).join(', ');
   let body='No '+T.cert+' or '+T.bill+' can be raised against this '+doc+' until the amendment is approved or cancelled.';
@@ -32307,8 +32306,11 @@ function _amwBanner(doc, h, hist){
   else if(st==='Amendment - Correction') body+=' Returned for correction'+(live.rejection_reason?': '+esc(live.rejection_reason):'')+'.';
   return '<div class="amd-banner freeze"><span class="i"></span><div><b>'+esc(st)+' (A'+rv+')'+(who?' — '+who:'')+'.</b><br>'+body+'</div></div>';
 }
+const _AMW_CLOSED=['Terminated','Short-Closed','Cancelled','Rejected'];   // v219.2 · M136: an order in these states cannot be amended
+function _amwOrderClosed(h){ return !!h && _AMW_CLOSED.includes(h['Status']||h.status||''); }
 function _amwActions(doc, h, hist){
-  if(!h) return ''; const T=_amwT(doc); const perms=mergedPerms(); const admin=!!(state.isOwner||state.isSuper); const live=hist&&hist.live; const n=esc(T.num(h)); const st=_amwState(h); let out='';
+  if(!h) return '';
+  if(_amwOrderClosed(h)){ const id=h['Amendment Id']||h.amendment_id; return (_amwState(h)&&id&&(state.isOwner||state.isSuper))?'<button class="btn btn-danger" onclick="amwCancel(\''+esc(id)+'\',\''+doc+'\',\''+esc(_amwT(doc).num(h))+'\')">Cancel Amendment</button> ':''; } const T=_amwT(doc); const perms=mergedPerms(); const admin=!!(state.isOwner||state.isSuper); const live=hist&&hist.live; const n=esc(T.num(h)); const st=_amwState(h); let out='';
   if(!st || st==='Amendment Requested'){
     const prop=live&&live.status==='Requested'&&live.request_context&&live.request_context.proposal&&live.request_context.proposal.length;
     if(admin && ['Open','Active','Completed'].includes(h['Status']))
@@ -32379,6 +32381,7 @@ async function amwEdit(id){
     if(!hasPerm(T.permC)){ toast('Not permitted — needs the amend-'+doc+' role','error'); return; }
     if(!['Draft','Rejected - Correction'].includes(a.status)){ toast('This amendment is '+a.status+' — not editable','warn'); return; }
     const [{data:o},{data:items}]=await Promise.all([ sb.from(T.ord).select('*').eq(T.key,a.doc_number).single(), sb.from(T.items).select('*').eq(T.key,a.doc_number).order('sno') ]);
+    if(_amwOrderClosed(o)){ toast(a.doc_number+' is '+o.status+' — this amendment can only be cancelled','error',7000); return; }   // v219.2 · M136
     let wbsMap={},locMap={}; try{ const [lt,wt]=await Promise.all([_loadLocTree(),_loadWbsTree()]); locMap=Object.fromEntries((lt||[]).map(n=>[String(n.id),n])); wbsMap=Object.fromEntries((wt||[]).map(n=>[String(n.id),n])); }catch(e){}
     (items||[]).forEach(i=>{ i.item_key=String(i.id); i.line_status=i.line_status||'Active'; });
     const draft=a.draft&&a.draft.lines?a.draft:{header:{},reason:a.reason||'',lines:(items||[]).filter(i=>i.line_status==='Active').map(i=>({item_key:i.item_key,action:'keep'}))};
@@ -32640,6 +32643,7 @@ async function amwReview(id){
     const {data,error}=await sb.rpc('rpc_amd_preview',{p_amendment_id:id}); if(error) throw new Error(error.message);
     const a=data.amendment, p=data.plan; const doc=a.doc_type, T=_amwT(doc);
     const {data:o}=await sb.from(T.ord).select('*').eq(T.key,a.doc_number).single();
+    if(_amwOrderClosed(o)&&['Draft','Pending Approval','Rejected - Correction'].includes(a.status)){ toast(a.doc_number+' is '+o.status+' — this amendment can only be cancelled','error',7000); return; }   // v219.2 · M136
     let wbsMap={},locMap={}; try{ const [lt,wt]=await Promise.all([_loadLocTree(),_loadWbsTree()]); locMap=Object.fromEntries((lt||[]).map(n=>[String(n.id),n])); wbsMap=Object.fromEntries((wt||[]).map(n=>[String(n.id),n])); }catch(e){}
     const wname=w=>{ const n=wbsMap[String(w)]; return n?(n.name||''):String(w||''); }, lname=l=>{ const n=locMap[String(l)]; return n?(n.path||n.name||''):String(l||''); };
     const canA=hasPerm(T.permA), mine=(state.userId&&(state.userId===a.opened_by_id||state.userId===a.amended_by_id)); const pending=a.status==='Pending Approval';

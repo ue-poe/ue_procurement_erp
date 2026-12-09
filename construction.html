@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Construction">
 <link rel="manifest" href="construction.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Penguin Construction v5.21</title>
+<title>Penguin Construction v5.21.1</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 /* ============================================================
@@ -1215,7 +1215,7 @@ input[type="number"] {
 @media(min-width:900px){#mod-dpr .dp2 .nm-row{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.85fr) auto 26px;align-items:start}#mod-dpr .dp2 .nm-row .loc{margin-right:0}#mod-dpr .dp2 .nm-row .nm-ts{grid-auto-columns:62px}#mod-dpr .dp2 .nm-x{position:static;align-self:start;margin-top:15px}
   #mod-dpr .dp2 .nm-prow{grid-template-columns:minmax(0,1fr) auto;align-items:center}#mod-dpr .dp2 .nm-prow .nm-ts{grid-auto-columns:104px}#mod-dpr .dp2 .ec-md.nm-md{max-width:920px;width:min(920px,96vw)}}
 #mod-dpr .dp2 table.nm-t th small{display:block;font-weight:500;opacity:.8;text-transform:none;letter-spacing:0}#mod-dpr .dp2 table.nm-t .cp{display:inline-block;background:#e6ecfd;color:#2952cc;border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:700;white-space:nowrap}
-#mod-dpr .dp2 table.nm-t td.nm-ov{background:#fff5f5;color:#c0262d;font-weight:800}
+#mod-dpr .dp2 table.nm-t td.nm-ov{background:#fff5f5;color:#c0262d;font-weight:800}#mod-dpr .dp2 table.nm-t tr.tot td.nm-ov{background:#c0262d;color:#fff}
 /* v5.20.1 · the estimate beside Site Cert. Qty, with a one-tap fill */
 #mod-dpr .dp2 .cest{display:inline-flex;gap:6px;align-items:center;color:var(--ink2,#51627a);font-size:11px;flex-wrap:wrap}#mod-dpr .dp2 .cest b{color:#132338;font-variant-numeric:tabular-nums}#mod-dpr .dp2 .cest button{border:1px solid var(--dv,#2563eb);background:#fff;color:var(--dv,#2563eb);border-radius:12px;padding:2px 9px;font:inherit;font-size:11px;font-weight:800;cursor:pointer}#mod-dpr .dp2 .cest button.on{background:var(--dok);border-color:var(--dok);color:#fff}
 #mod-dpr .dp2 .cd-band .r .kv b .con-nm{font-weight:800}
@@ -7628,6 +7628,7 @@ const DPR = (function () {
       }
       mgrRender();
       const jobs = [];
+      if (hasPerm('canReviewDPR')) jobs.push(nmDayLoad(S.mProg, true));   // v5.21.1 · fresh on every load: the print reads the accepted reports' rows
       if (!S.hind && (hasPerm('canReviewDPR') || hasPerm('canClassifyHindrance'))) jobs.push(rpc('rpc_dpr_hindrance_register', { p_open: null }).then(hr => { S.hind = (hr && hr.rows) || []; S.hSum = (hr && hr.by_party) || []; S.hParties = (hr && hr.parties) || []; }).catch(() => { S.hind = []; }));
       if (!S.sheet && S.mTab !== 'rev' && hasPerm('canReviewDPR')) jobs.push(rpc('rpc_dpr_sheet', { p_report_date: S.mProg, p_shift: 'D' }).then(sh => { S.sheet = sh || {}; S.sheet.report_date = S.mProg; }).catch(() => {}));
       if (!S.pubList && S.mTab !== 'rev' && hasPerm('canReviewDPR')) jobs.push(rpc('rpc_dpr_published_list', { p_limit: 30 }).then(p => { S.pubList = p || []; }).catch(() => { S.pubList = []; }));
@@ -8114,10 +8115,12 @@ const DPR = (function () {
         const two = (t, R, sub) => `<div><h3>${t}</h3><table><colgroup><col><col style="width:22%"></colgroup><tr><th>${t.split(' ')[0]}</th><th class="n">Heads</th></tr>${R.map(([k, v]) => `<tr><td${sub ? ' style="white-space:normal"' : ''}>${esc(k)}${sub && sub(k) ? `<small class="ctr">${sub(k)}</small>` : ''}</td><td class="n"><b>${fmt(v)}</b></td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="n">${fmt(R.reduce((a, x) => a + x[1], 0))}</td></tr></table></div>`;
         h += `<div class="two">${two('Activity Wise', X.byAct)}${two('Contractor Wise', X.cons, trT)}</div>`;
         h += `<h3>Deployment · Activity × Location</h3>${depT()}`; }   // v5.18.4 · replaces the Location Wise · Activity · Contractor table
+      h += nmPr('lab', false);
       if (T) { const trT = (lbl, keys, dim, nm, total) => `<table><colgroup><col>${T.days.concat([0, 0]).map(() => `<col style="width:${total ? 8.6 : 7}%">`).join('')}</colgroup><tr><th>${lbl}</th>${T.days.map((d, i) => `<th class="n"${i === 6 ? ' style="background:#d5e2f6"' : ''}>${esc(d.lab).replace(' ', '<br>')}</th>`).join('')}<th class="n">Avg</th><th class="n">Vs<br>${esc(T.prevLab.split(' ')[0])}</th></tr>${keys.map(k => { const v = T.days.map(d => num(d[dim][k])), on = T.days.filter(d => d.tot).length || 1, dv = v[6] - v[5]; return `<tr><td class="tw" style="white-space:normal">${esc(nm(k))}</td>${v.map((x, i) => `<td class="n"${i === 6 ? ' style="background:#eef4fd;font-weight:800"' : ''}>${fmt(x)}</td>`).join('')}<td class="n">${fmt(Math.round(v.reduce((a, b) => a + b, 0) / on))}</td><td class="n ${dv > 0 ? 'up' : dv < 0 ? 'dnc' : ''}">${sg(dv) || '0'}</td></tr>`; }).join('')}${total ? `<tr class="tot"><td>Total</td>${T.days.map(d => `<td class="n">${fmt(d.tot)}</td>`).join('')}<td class="n">${fmt(T.avg)}</td><td class="n ${T.dv < 0 ? 'dnc' : T.dv > 0 ? 'up' : ''}">${sg(T.dv) || '0'}</td></tr>` : ''}</table>`;
         h += `<div class="keep"><h3>1 Week Trend · ${wkT}</h3><div class="two"><div style="flex:.7;border:1px solid #b9c3d2">${chart}</div><div style="flex:1.4">${trT('Area', T.keys, 'loc', k => k, true)}</div></div></div>${T.cKeys.length ? `<div class="keep"><h3>1 Week Trend · Contractor Wise</h3>${trT('Contractor', T.cKeys, 'con', conName, false)}</div>` : ''}`; }
       h += `<div class="sec" style="margin-top:14px;break-after:avoid">2 · Activity Progress<span>Till ${pdd} EOD · Active Activities · Hindrances</span></div>` + kp([[X.n.lines, 'Locations Reported'], [X.n.moved, 'Progress Moved'], [X.n.wip, 'Work In Progress'], [X.n.nowork, 'No Work'], [C.H.length, 'Hindrance', C.H.length ? 'dn' : '']]);
       h += `<div class="lg"><b style="color:#14233d">Cumulative Progress</b>${pcLg}</div>` + (X.P.length ? X.P.map(pcAct).join('') : '<div class="mu">No Progress Reported.</div>');
+      h += nmPr('prog', false);
       h += `<h3>Hindrances</h3>` + (C.H.length ? `<table><colgroup><col style="width:11%"><col style="width:22%"><col><col style="width:24%"><col style="width:9%"><col style="width:6%"></colgroup><tr><th>Area</th><th>Location</th><th>Activity</th><th>Reason</th><th>Since</th><th class="n">Days</th></tr>${C.H.map(x => `<tr><td class="tw">${esc(x.area)}</td><td style="font-weight:800;color:#14233d;white-space:normal">${esc(x.where)}</td><td style="white-space:normal">${esc(prName(x.what))}</td><td class="dnc" style="white-space:normal">${esc(x.rc || 'Reason Missing')}</td><td>${esc(dsh(x.since))}</td><td class="n dnc">${x.days}</td></tr>`).join('')}</table>` : '<div class="mu">None.</div>');
       if (outR) h += `<h3>Areas Not In This Report</h3>${outR}`;
       h += waitH + `<div class="sig"><div>Site Engineers<small>${engs || '&nbsp;'}</small></div><div>Site Manager<small>&nbsp;</small></div><div>Project Manager<small>&nbsp;</small></div></div>${endR}<div class="ftr"><span>${foot}</span></div>`;
@@ -8142,8 +8145,10 @@ const DPR = (function () {
     if (!X.L.length) p += '<div class="mu">No Labour Reported.</div>';
     else { p += `<h4>Area Wise · ${fmt(C.heads)} Heads${dH == null ? '' : ' · Vs Previous ' + sg(dH)}</h4><div class="cd">${X.areas.map(A => `<div class="ln"><span class="nm">${esc(A.name)}</span><span class="hb"><i style="width:${A.n / mxA * 100}%"></i></span><b>${fmt(A.n)}</b></div>`).join('')}</div>`;
       p += `<h4>Contractor Wise</h4><div class="cd">${X.cons.map(([c, v]) => `<div class="ln"><span class="nm" style="width:auto;flex:1;white-space:normal">${esc(c)}${trT(c) ? `<small class="ctr">${trT(c)}</small>` : ''}</span><b>${fmt(v)}</b></div>`).join('')}</div><h4>Deployment · Activity × Location</h4><div class="cd" style="overflow:hidden">${depT()}</div>`; }   // v5.18.4 · replaces Activity · Location Wise
+    p += nmPr('lab', true);
     if (T) p += `<h4>1 Week Trend · ${wkT}${T.on ? ' · Avg ' + fmt(T.avg) : ''}</h4><div class="cd" style="padding:6px">${chart}<table style="margin-top:4px"><colgroup><col>${T.days.map(() => '<col style="width:10.5%">').join('')}</colgroup><tr><th>Area</th>${T.days.map(d => `<th class="n" style="line-height:1.1">${esc(d.lab).replace(' ', '<br>')}</th>`).join('')}</tr>${T.keys.map(k => `<tr><td class="tw">${esc(k)}</td>${T.days.map((d, i) => `<td class="n"${i === 6 ? ' style="font-weight:800;background:#eef4fd"' : ''}>${fmt(num(d.loc[k]))}</td>`).join('')}</tr>`).join('')}<tr class="tot"><td>Total</td>${T.days.map(d => `<td class="n">${fmt(d.tot)}</td>`).join('')}</tr></table>${T.cKeys.length ? `<table style="margin-top:6px"><colgroup><col>${T.days.map(() => '<col style="width:10.5%">').join('')}</colgroup><tr><th>Contractor</th>${T.days.map(d => `<th class="n" style="line-height:1.1">${esc(d.lab).replace(' ', '<br>')}</th>`).join('')}</tr>${T.cKeys.map(k => `<tr><td class="tw" style="white-space:normal;line-height:1.15">${esc(conName(k))}</td>${T.days.map((d, i) => `<td class="n"${i === 6 ? ' style="font-weight:800;background:#eef4fd"' : ''}>${fmt(num(d.con[k]))}</td>`).join('')}</tr>`).join('')}</table>` : ''}</div>`;
     p += `<div class="s">2 · Activity Progress · Till ${pdd} EOD</div><div class="lg">${pcLg}</div>` + (X.P.length ? X.P.map(pcAct).join('') : '<div class="mu">No Progress Reported.</div>');
+    p += nmPr('prog', true);
     p += `<h4>Hindrances</h4>` + (C.H.length ? `<div class="cd">${C.H.map(x => `<div class="rw">${rl(x.area, x.where)}<div class="bd"><div class="hd2"><span class="t">${esc(prName(x.what))}</span></div><div class="l2"><span class="pill h" style="white-space:normal">${esc(x.rc || 'Reason Missing')}</span><span>Since ${esc(dsh(x.since))} · ${x.days} Day${x.days === 1 ? '' : 's'}</span></div></div></div>`).join('')}</div>` : '<div class="mu">None.</div>');
     if (outR) p += `<h4>Areas Not In This Report</h4>${outR}`;
     p += waitH + endR + `<div class="ft">${foot}${engs ? ' · ' + engs : ''}</div>`;
@@ -9798,6 +9803,7 @@ const DPR = (function () {
   async function anLoad(force) {
     const d = S.mProg, A = anS(); if (!d) return;
     if (!force && (A.key === d || A.busy === d)) return;
+    nmDayLoad(d, force).then(() => { if (S.view === 'mgr' && S.mv === 'an' && S.mProg === d && !A.busy) anDraw(); });   // v5.21.1 · NMR rows of the day
     A.busy = d; A.err = null; if (A.fd !== d) { A.fd = d; A.flags = new Set(); A.open = new Set(); } if (force) { A.key = null; A.data = null; A.R = null; anDraw(); }
     try { const data = await rpc('rpc_dpr_analysis', { p_report_date: d }); if (S.mProg === d) { A.data = data || {}; A.R = null; A.key = d; } }
     catch (e) { if (S.mProg === d) { A.err = AN_MISS(e) ? 'miss' : String((e && e.message) || e); A.data = null; A.R = null; A.key = d; } }
@@ -9861,10 +9867,47 @@ const DPR = (function () {
   const anFlag = r => ({ nr: anPill('ns', 'Not Reported' + (r.nrDays == null ? ' · Never' : ' · ' + r.nrDays + ' Day' + (r.nrDays === 1 ? '' : 's')) + (r.engineer ? ' · ' + esc(r.engineer.split(' ')[0]) : '')),
     zero: anPill('h', 'Heads · No Progress'), h: anPill('h', 'Hindrance' + (r.reason && r.st === 'h' ? ' · ' + esc(r.reason) : '')), n: anPill('nw', 'No Work'), wip: anPill('nw', 'Working · No Progress'),
     low: anPill('nw', 'Below Average'), 'new': anPill('ns', 'Started ' + esc(dsh(anS().R.d))), ok: anPill('w', 'Moved') })[r.f];
+  /* v5.21.1 · M134 · NMR rows of the day for the manager and the printed DPR (rpc_dpr_nmr_day: labour rows of D, mandays booked by D's reports) */
+  async function nmDayLoad(d, force) {
+    if (!d) return; S.nmDay = S.nmDay || {}; if (!force && (S.nmDay[d] || S.nmDay._b === d)) return; S.nmDay._b = d;
+    try { S.nmDay[d] = (await rpc('rpc_dpr_nmr_day', { p_report_date: d, p_shift: 'D' })) || {}; } catch (e) { if (!S.nmDay[d]) S.nmDay[d] = { err: true }; }
+    finally { if (S.nmDay._b === d) S.nmDay._b = null; }
+  }
+  function nmDayM(sid, acc) {   // sid = one report, acc = accepted reports only (what a published DPR carries)
+    const D = (S.nmDay || {})[S.mProg]; if (!D || D.err) return null; const ok = r => (!sid || r.submission_id === sid) && (!acc || r.status === 'Accepted');
+    const lab = (D.labour || []).filter(ok), prg = (D.progress || []).filter(ok), on = new Set(); lab.concat(prg).forEach(r => Object.keys(r.heads || {}).forEach(w => { if (num(r.heads[w]) > 0) on.add(w); }));
+    const cols = (D.works || []).filter(w => on.has(w.work_id)).map(w => ({ wid: w.work_id, name: tcase(nmTrade({ work_id: w.work_id, activity: w.activity }).name), est: num(w.est_qty), used: num(w.used) }));
+    return { lab, prg, cols, pd: D.progress_date || addDays(S.mProg, -1) };
+  }
+  function nmDayTbl(kind, M, pr, phone) {   // pr = for print (plain table, fixed columns)
+    const C = M.cols, rows = kind === 'lab' ? M.lab : M.prg; if (!C.length || !rows.length) return '';
+    const hs = r => C.reduce((s, c) => s + num((r.heads || {})[c.wid]), 0), dot = pr ? '·' : '<span class="an-mut">·</span>', wrap = pr ? ' style="white-space:normal"' : '';
+    const con = r => r.contractor_name || r.contractor ? (pr ? ` <small class="ctr" style="display:inline;white-space:normal">· ${esc(r.contractor_name || r.contractor)}</small>` : ` <span class="cp">${esc(erCsh(r.contractor_name || r.contractor))}</span>`) : '';
+    const cg = pr ? `<colgroup><col style="width:${phone ? 24 : 22}%"><col>${C.map(() => `<col style="width:${phone ? 15 : 12}%">`).join('')}${kind === 'lab' ? `<col style="width:${phone ? 11 : 8}%">` : ''}</colgroup>` : '';
+    const loc = r => `<td${wrap} title="${esc(r.loc_path || '')}">${esc(pathTail(r.loc_path || r.loc_name || ''))}</td>`;
+    let h;
+    if (kind === 'lab') {
+      h = `<tr><th>Location</th><th>Work Involved</th>${C.map(c => `<th class="n">${esc(c.name)}</th>`).join('')}<th class="n">Total</th></tr>` + rows.map(r => `<tr>${loc(r)}<td${wrap}><b>${esc(r.work)}</b>${con(r)}</td>${C.map(c => `<td class="n">${num((r.heads || {})[c.wid]) > 0 ? fmt(r.heads[c.wid]) : dot}</td>`).join('')}<td class="n">${fmt(hs(r))}</td></tr>`).join('')
+        + `<tr class="tot"><td colspan="2">Total</td>${C.map(c => `<td class="n">${fmt(rows.reduce((s, r) => s + num((r.heads || {})[c.wid]), 0))}</td>`).join('')}<td class="n">${fmt(rows.reduce((s, r) => s + hs(r), 0))}</td></tr>`;
+    } else {
+      const md = (r, c) => (r.mandays || {})[c.wid], day = c => rows.reduce((s, r) => s + num(md(r, c)), 0);
+      h = `<tr><th>Location</th><th>Work Involved</th>${C.map(c => `<th class="n">${esc(c.name)}${pr ? '' : '<small>Labours · Mandays</small>'}</th>`).join('')}</tr>` + rows.map(r => `<tr>${loc(r)}<td${wrap}><b>${esc(r.work)}</b>${con(r)}${r.work_date && r.work_date !== M.pd ? ` <span class="an-mut">${esc(dsh(r.work_date))}</span>` : ''}</td>${C.map(c => `<td class="n">${num((r.heads || {})[c.wid]) > 0 ? fmt(r.heads[c.wid]) + ' · ' + (md(r, c) == null ? '—' : '<b>' + fmt(md(r, c)) + '</b>') : dot}</td>`).join('')}</tr>`).join('')
+        + `<tr class="tot"><td colspan="2">Mandays ${esc(dsh(M.pd))}${pr ? ' <small class="ctr" style="display:inline">Labours · Mandays Above</small>' : ''}</td>${C.map(c => `<td class="n">${fmt(day(c))}</td>`).join('')}</tr><tr><td colspan="2">Estimate</td>${C.map(c => `<td class="n">${fmt(c.est)}</td>`).join('')}</tr><tr><td colspan="2">Used Till Date · Accepted</td>${C.map(c => `<td class="n">${fmt(c.used)}</td>`).join('')}</tr>`
+        + `<tr class="tot"><td colspan="2">Variation</td>${C.map(c => { const v = nmR3(c.used - c.est), ov = c.est > 0 && v > 0.0005; return `<td class="n ${ov ? 'nm-ov' : ''}"${ov && pr ? ' style="color:#b91c1c;white-space:normal"' : pr ? ' style="white-space:normal"' : ''}>${!(c.est > 0) ? '—' : ov ? '+' + fmt(v) + ' Over · +' + Math.round(v / c.est * 100) + '%' : fmt(-v) + ' Left'}</td>`; }).join('')}</tr>`;
+    }
+    return pr ? `<table>${cg}${h}</table>` : `<div class="an-x"><table class="an-t nm-t"><thead>${h.slice(0, h.indexOf('</tr>') + 5)}</thead><tbody>${h.slice(h.indexOf('</tr>') + 5)}</tbody></table></div>`;
+  }
+  const nmTtl = (kind, M) => 'NMR · ' + (kind === 'lab' ? 'Labour By Location · Work' : 'Mandays By Location · Work');
+  function anNmr(kind, sid) { const M = nmDayM(sid, false); if (!M) return ''; const tb = nmDayTbl(kind, M, false, false); if (!tb) return '';
+    const n = kind === 'lab' ? M.lab.reduce((s, r) => s + M.cols.reduce((a, c) => a + num((r.heads || {})[c.wid]), 0), 0) : M.prg.reduce((s, r) => s + M.cols.reduce((a, c) => a + num((r.mandays || {})[c.wid]), 0), 0);
+    return `<div class="an-sec"><h3>${nmTtl(kind, M)}</h3><span class="an-cnt">${fmt(n)} ${kind === 'lab' ? 'Labours' : 'Mandays'}</span></div>` + tb; }
+  function nmPr(kind, phone) { const M = nmDayM(null, true); if (!M) return ''; const tb = nmDayTbl(kind, M, true, phone); if (!tb) return '';
+    return phone ? `<h4>${nmTtl(kind, M)}</h4><div class="cd" style="overflow:hidden">${tb}</div>` : `<div class="keep"><h3>${nmTtl(kind, M)}</h3>${tb}</div>`; }
   function anLab() {
     const M = anView(), rep = M.rows.filter(r => r.reported), act = M.rows.filter(r => !r.un), broken = rep.filter(r => !r.un && !(r.heads > 0)), nr = M.rows.filter(r => !r.reported);
     const hT = M.heads, hP = M.headsPrev, neH = M.ne.reduce((a, n) => a + n.heads, 0), sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
     let h = `<div class="an-kpis">${anK(fmt(hT), 'Heads ' + esc(dsh(M.d)), '', hP == null ? '' : (hT - hP >= 0 ? '+' : '') + fmt(hT - hP) + ' vs ' + esc(dsh(M.pd)))}${anK(act.length, 'Active Lines')}${anK(rep.filter(r => !r.un && r.heads > 0).length, 'With Labour', 'grn')}${anK(broken.length, 'No Labour', broken.length ? 'red' : '')}${anK(nr.length, 'Not Reported', nr.length ? 'amb' : '', esc([...M.nsAreas].join(', ')))}${anK(fmt(neH), 'Non-Estimated Heads')}</div>`;
+    h += anNmr('lab', M.eng);
     h += `<div class="an-sec"><h3>No Labour Today</h3><span class="an-cnt ${broken.length ? 'red' : ''}">${broken.length}</span></div>`;
     if (broken.length) h += `<table class="an-t rw"><thead><tr><th>Activity</th><th>Location</th><th>Engineer</th><th>Status ${esc(dsh(M.d))}</th><th class="n">Last Worked</th><th class="n">Idle Days</th><th class="n">Progress</th><th class="n">Day</th></tr></thead><tbody>${
       broken.slice().sort((a, b) => num(b.idle) - num(a.idle)).map(r => `<tr><td class="wd" data-l="Activity"><b>${esc(r.activity)}</b></td><td class="wd loc" data-l="Location">${esc(anLoc(r))}</td><td data-l="Engineer">${esc(r.engineer || '—')}</td><td data-l="Status">${anStPill(r)}</td><td class="n" data-l="Last Worked">${r.last_worked ? esc(dsh(r.last_worked)) : '—'}</td><td class="n ${r.idle == null ? '' : 'z'}" data-l="Idle Days">${r.idle == null ? '—' : r.idle}</td><td class="n" data-l="Progress">${r.pct == null ? '—' : fmt(r.pct) + '%'}</td><td class="n" data-l="Day">${r.day == null ? '—' : r.day}</td></tr>`).join('')}</tbody></table>`;
@@ -9895,6 +9938,7 @@ const DPR = (function () {
     const M = anView(), A = anS(), E = M.rows.filter(r => !r.un), sum = (a, f) => a.reduce((s, x) => s + f(x), 0), pdS = esc(dsh(M.pd));
     const zero = E.filter(r => r.f === 'zero'), nr = E.filter(r => r.f === 'nr'), shown = A.nr ? E : E.filter(r => r.f !== 'nr');
     let h = `<div class="an-kpis">${anK(E.filter(r => r.mv > 0).length, 'Lines Moved', 'grn', 'Of ' + E.filter(r => r.reported).length)}${anK(M.eng ? fmt(M.headsPrevEst) : M.headsPrev == null ? '—' : fmt(M.headsPrev), 'Heads ' + pdS)}${anK(zero.length, 'Heads · No Progress', zero.length ? 'red' : '', zero.length ? fmt(sum(zero, r => num(r.hp))) + ' Heads' : '')}${anK(E.filter(r => r.f === 'low').length, 'Below Average', E.some(r => r.f === 'low') ? 'amb' : '')}${anK(E.filter(r => r.f === 'h' || r.f === 'n' || r.f === 'wip').length, 'No Work / Hindrance', E.some(r => r.f === 'h' || r.f === 'n' || r.f === 'wip') ? 'amb' : '')}${anK(nr.length, 'Not Reported', nr.length ? 'amb' : '', esc([...M.nsAreas].join(', ')))}</div>`;
+    h += anNmr('prog', M.eng);
     const G = new Map(); shown.forEach(r => { if (!G.has(r.activity)) G.set(r.activity, []); G.get(r.activity).push(r); });
     const cards = [...G.entries()].map(([a, r]) => ({ a, r: r.slice().sort((x, y) => x.rank - y.rank || num(y.stall) - num(x.stall) || anLoc(x).localeCompare(anLoc(y), 'en', { numeric: true })), rank: Math.min(...r.map(x => x.rank)) }))
       .sort((x, y) => A.sort === 'att' ? x.rank - y.rank || x.a.localeCompare(y.a) : x.a.localeCompare(y.a));

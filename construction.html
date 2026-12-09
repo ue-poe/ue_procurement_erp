@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Construction">
 <link rel="manifest" href="construction.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Penguin Construction v5.20.1</title>
+<title>Penguin Construction v5.21</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 /* ============================================================
@@ -1180,6 +1180,42 @@ input[type="number"] {
 #mod-dpr .dp2 .cd-gs{display:flex;flex-direction:column;gap:8px;padding:8px 10px}
 /* v5.3.1 · finish strip on a staged line (every sub-activity done): finish date + Site Cert. Qty */
 #mod-dpr .dp2 .cd-fin{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:8px 10px 0;padding:6px 10px;border:1px solid var(--dokb);background:var(--dokl);border-radius:6px;font-size:11.5px}#mod-dpr .dp2 .cd-fin.bad{border-color:var(--drdb);background:#fff7f7}#mod-dpr .dp2 .cd-fin .t{display:inline-flex;gap:6px;align-items:center;color:var(--ink2,#51627a)}#mod-dpr .dp2 .cd-fin .kv{display:inline-flex;gap:6px;align-items:center}#mod-dpr .dp2 .cd-fin .kv>span:first-child{color:var(--ink2,#51627a);font-size:10.5px}#mod-dpr .dp2 .cd-fin input.qty{width:92px}#mod-dpr .dp2 .cd-fin .need{color:var(--drd);font-weight:700;margin-left:auto}#mod-dpr .dp2 .cd-gs .cd-fin{margin:0}
+/* v5.21 · M134 · NMR (Mandays): rows of Location · Work Involved · Contractor · labours per trade; mandays against the same rows the next day */
+#mod-dpr .dp2 .ec-bd.nm{padding:8px;background:#eef1f6}#mod-dpr .dp2 .ec-bd.nm.ddo{padding-bottom:230px}
+#mod-dpr .dp2 .nm-sum{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch;padding:0 0 8px}
+#mod-dpr .dp2 .nm-sum .pk{background:#fff;border:1px solid #cfd7e3;border-radius:8px;padding:4px 8px;font-size:11px;color:#51627a;line-height:1.25}#mod-dpr .dp2 .nm-sum .pk b{display:block;font-size:14px;color:#132338;font-variant-numeric:tabular-nums}
+#mod-dpr .dp2 .nm-sum .hn{margin-left:auto;display:flex;gap:6px;align-items:center}#mod-dpr .dp2 .nm-sum .hn button{border:1px solid #cfd7e3;background:#fff;border-radius:7px;padding:7px 11px;font:inherit;font-weight:800;color:#8794a8;cursor:pointer}
+#mod-dpr .dp2 .nm-sum .hn button.on.h{background:#c0262d;border-color:#c0262d;color:#fff}#mod-dpr .dp2 .nm-sum .hn button.on.n{background:#51627a;border-color:#51627a;color:#fff}
+#mod-dpr .dp2 .nm-hr{padding:0 0 8px}#mod-dpr .dp2 .nm-hr select{width:100%;border:1px solid #c0262d;border-radius:7px;padding:8px;font:inherit;font-weight:600;background:#fff;color:#132338}
+#mod-dpr .dp2 .nm-row{position:relative;background:#fff;border:1px solid #cfd7e3;border-left:4px solid #0d8a5f;border-radius:9px;padding:7px 8px;margin-bottom:6px;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+#mod-dpr .dp2 .nm-row.new{border-left-color:#b86a00}
+#mod-dpr .dp2 .nm-row .loc{margin-right:30px}
+#mod-dpr .dp2 .nm-f{position:relative;min-width:0}
+#mod-dpr .dp2 .nm-f label{display:block;font-size:10px;color:#64728a;font-weight:700;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mod-dpr .dp2 .nm-f input,#mod-dpr .dp2 .nm-f select,#mod-dpr .dp2 .nm-sel{width:100%;box-sizing:border-box;border:1px solid #c3ccd9;border-radius:6px;padding:7px 8px;font:inherit;font-size:13px;font-weight:600;background:#fff;color:#132338;min-height:34px;margin:0}
+#mod-dpr .dp2 .nm-sel{display:flex;align-items:center;gap:6px;cursor:pointer;text-align:left}#mod-dpr .dp2 .nm-sel span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mod-dpr .dp2 .nm-sel i{font-style:normal;color:#8794a8}#mod-dpr .dp2 .nm-sel.ph{color:#9aa6ba}
+#mod-dpr .dp2 .nm-ts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+#mod-dpr .dp2 .nm-f.num input{text-align:right;font-weight:800;font-size:14px;padding:7px 6px}
+#mod-dpr .dp2 .nm-f.num.pd input{border-color:#b86a00;background:#fffaf0}#mod-dpr .dp2 .nm-f.num.off{opacity:.4}
+#mod-dpr .dp2 .nm-f .ro{display:block;border:1px solid #e1e6ee;border-radius:6px;padding:7px 6px;text-align:right;font-weight:800;min-height:34px;background:#f7f9fc}
+#mod-dpr .dp2 .nm-x{position:absolute;right:4px;top:19px;border:0;background:none;color:#c0262d;font-size:16px;width:28px;height:34px;cursor:pointer;padding:0}
+#mod-dpr .dp2 .nm-add{display:block;width:100%;border:1px dashed #9aa6ba;background:#f7f9fc;border-radius:9px;padding:10px;font:inherit;font-weight:800;color:#2952cc;cursor:pointer}
+#mod-dpr .dp2 .nm-dd{position:absolute;left:0;right:0;top:100%;z-index:6;min-width:250px;background:#fff;border:1px solid #9aa6ba;border-radius:8px;margin-top:2px;box-shadow:0 8px 22px rgba(15,25,45,.2);overflow:hidden}
+#mod-dpr .dp2 .nm-dd .q{padding:6px;border-bottom:1px solid #eef1f6}#mod-dpr .dp2 .nm-dd .ls{max-height:190px;overflow:auto}
+#mod-dpr .dp2 .nm-dd .ls button{display:flex;width:100%;gap:8px;align-items:baseline;text-align:left;border:0;border-bottom:1px solid #eef1f6;background:#fff;padding:8px 9px;font:inherit;font-weight:600;cursor:pointer;color:#132338;border-radius:0}
+#mod-dpr .dp2 .nm-dd .ls button span{margin-left:auto;color:#8794a8;font-weight:500;font-size:11px;white-space:nowrap}#mod-dpr .dp2 .nm-dd .ls button small{color:#8794a8;font-weight:500}
+#mod-dpr .dp2 .nm-dd .ls button.nw{color:#2952cc;font-weight:800}#mod-dpr .dp2 .nm-dd .mt{padding:9px;color:#8794a8;font-size:12px}
+#mod-dpr .dp2 .nm-wn{background:#fff7e6;border:1px solid #f0d49a;border-radius:7px;margin-top:4px;padding:6px 8px;font-size:12px;color:#8a5200}#mod-dpr .dp2 .nm-wn b{color:#132338}
+#mod-dpr .dp2 .nm-wn div{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}#mod-dpr .dp2 .nm-wn button{border:1px solid #b86a00;border-radius:999px;padding:4px 10px;background:#fff;color:#8a5200;font:inherit;font-size:12px;font-weight:800;cursor:pointer}#mod-dpr .dp2 .nm-wn button.ok{background:#0d8a5f;border-color:#0d8a5f;color:#fff}
+#mod-dpr .dp2 .nm-tr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:0 0 8px}
+#mod-dpr .dp2 .nm-tr .tc{background:#fff;border:1px solid #cfd7e3;border-radius:8px;padding:5px 8px;font-size:11px;color:#51627a;min-width:0;line-height:1.35}#mod-dpr .dp2 .nm-tr .tc b{display:block;font-size:12px;color:#132338}#mod-dpr .dp2 .nm-tr .tc i{font-style:normal;display:block;font-variant-numeric:tabular-nums}
+#mod-dpr .dp2 .nm-tr .tc.ov{border-color:#e3a1a4;background:#fff5f5}#mod-dpr .dp2 .nm-tr .tc i.ov{color:#c0262d;font-weight:800}#mod-dpr .dp2 .nm-tr .tc i.un{color:#0d8a5f;font-weight:700}
+#mod-dpr .dp2 .nm-prow{background:#fff;border:1px solid #cfd7e3;border-left:4px solid #2952cc;border-radius:9px;padding:7px 8px;margin-bottom:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#mod-dpr .dp2 .nm-prow.pd{border-left-color:#b86a00;background:#fffaf0}#mod-dpr .dp2 .nm-prow .tt b{display:block;font-size:13px}#mod-dpr .dp2 .nm-prow .tt small{display:block;color:#64728a;font-size:11px}
+@media(min-width:900px){#mod-dpr .dp2 .nm-row{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.85fr) auto 26px;align-items:start}#mod-dpr .dp2 .nm-row .loc{margin-right:0}#mod-dpr .dp2 .nm-row .nm-ts{grid-auto-columns:62px}#mod-dpr .dp2 .nm-x{position:static;align-self:start;margin-top:15px}
+  #mod-dpr .dp2 .nm-prow{grid-template-columns:minmax(0,1fr) auto;align-items:center}#mod-dpr .dp2 .nm-prow .nm-ts{grid-auto-columns:104px}#mod-dpr .dp2 .ec-md.nm-md{max-width:920px;width:min(920px,96vw)}}
+#mod-dpr .dp2 table.nm-t th small{display:block;font-weight:500;opacity:.8;text-transform:none;letter-spacing:0}#mod-dpr .dp2 table.nm-t .cp{display:inline-block;background:#e6ecfd;color:#2952cc;border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:700;white-space:nowrap}
+#mod-dpr .dp2 table.nm-t td.nm-ov{background:#fff5f5;color:#c0262d;font-weight:800}
 /* v5.20.1 · the estimate beside Site Cert. Qty, with a one-tap fill */
 #mod-dpr .dp2 .cest{display:inline-flex;gap:6px;align-items:center;color:var(--ink2,#51627a);font-size:11px;flex-wrap:wrap}#mod-dpr .dp2 .cest b{color:#132338;font-variant-numeric:tabular-nums}#mod-dpr .dp2 .cest button{border:1px solid var(--dv,#2563eb);background:#fff;color:var(--dv,#2563eb);border-radius:12px;padding:2px 9px;font:inherit;font-size:11px;font-weight:800;cursor:pointer}#mod-dpr .dp2 .cest button.on{background:var(--dok);border-color:var(--dok);color:#fff}
 #mod-dpr .dp2 .cd-band .r .kv b .con-nm{font-weight:800}
@@ -5099,7 +5135,10 @@ const DPR = (function () {
   const linePkg = (g, l) => l.package || g.package || g.label || '';
   // v159.2 · finished = the register says so OR every quantity / every sub-activity was completed on an earlier date (not yet accepted):
   //          the row is hazed and takes no entry; nothing about it is sent again
-  const doneBefore = l => !staged(l) ? (num(l.est_qty) > 0 && cumBase(l) >= num(l.est_qty) - 0.0005) : !!(l.stages || []).length && (l.stages || []).every(s => subBase(s) >= 99.9995);
+  // v5.21 · M134: an activity measured in Mandays (NMR) is consumed, never completed by reaching its estimate; a card of such activities is entered as NMR rows
+  const nmU = u => /^\s*man[\s-]*days?\s*$/i.test(u || '');
+  const nmL = (g, l) => nmU(l.uom) && g.lines.every(z => nmU(z.uom) && !(z.stage_mode && (z.stages || []).length));
+  const doneBefore = l => !staged(l) ? (!nmU(l.uom) && num(l.est_qty) > 0 && cumBase(l) >= num(l.est_qty) - 0.0005) : !!(l.stages || []).length && (l.stages || []).every(s => subBase(s) >= 99.9995);
   const finL = l => l.status === 'finished' || doneBefore(l);
   const startedB = l => l.status === 'wip' || !!l.started_on || lineBasePct(l) > 0.0005;   // v163 · item 4: started before this sheet date (only these can be "Not Reported")
   const allLines = () => { const o = []; S.groups.forEach(g => g.lines.forEach(l => o.push({ g, l }))); return o; };
@@ -5137,7 +5176,7 @@ const DPR = (function () {
      Context swap: S.R = { T, Y } hold {sub, groups, np, D, W, NP, npDirty, to, locked}; ctxUse(k) moves one of them into S.* so every
      existing draft helper (dOf, lx, outOf, labUnits …) keeps working unchanged. S.ck says which one is live.
      ================================================================== */
-  const CTX_KEYS = ['sub', 'groups', 'np', 'D', 'W', 'NP', 'npDirty', 'to', 'rdate', 'locked', 'blank', 'pd', 'lprev'];   // v165 · pd = progress date (D−1), lprev = yesterday's labour (M42 labour_prev)
+  const CTX_KEYS = ['sub', 'groups', 'np', 'D', 'W', 'NP', 'npDirty', 'to', 'rdate', 'locked', 'blank', 'pd', 'lprev', 'nmr'];   // v165 · pd = progress date (D−1), lprev = yesterday's labour (M42 labour_prev)
   function ctxSave() { if (!S.R) return; const c = S.R[S.ck]; CTX_KEYS.forEach(k => { c[k] = S[k]; }); }
   function ctxLoad(k) { const c = S.R[k]; S.ck = k; CTX_KEYS.forEach(f => { S[f] = c[f]; }); }
   function ctxUse(k) { if (!S.R) return; if (S.same) k = 'T'; if (S.ck === k) return; ctxSave(); ctxLoad(k); }
@@ -5147,7 +5186,7 @@ const DPR = (function () {
   function mkCtx(data) {
     const c = { sub: data.submission, groups: data.groups || [], np: data.np || [], D: {}, W: {}, NP: null, npDirty: false, locked: !!data.locked, blank: null };
     c.to = c.rdate = c.sub.report_date || data.report_date;
-    c.pd = data.progress_date || addDays(c.to, -1); c.lprev = data.labour_prev || null;   // v165 · M42 payload_v 42
+    c.pd = data.progress_date || addDays(c.to, -1); c.lprev = data.labour_prev || null; c.nmr = nmInit(data.nmr);   // v165 · M42 payload_v 42
     c.groups.forEach(g => { scStamp(g, c.locked); c.D[g.wgroup_id] = newDraft(g); g.lines.forEach(l => { c.W[l.work_id] = { g, l }; }); });
     return c;
   }
@@ -5161,6 +5200,7 @@ const DPR = (function () {
     if (!prev || !c || prev.to !== c.to) return 0; let n = 0;
     c.groups.forEach(g => { const d = prev.D && prev.D[g.wgroup_id]; if (d && d.dirty) { c.D[g.wgroup_id] = d; n++; } });
     if (prev.npDirty) { c.NP = prev.NP; c.npDirty = true; n++; }
+    if (prev.nmr && prev.nmr.dirty) { prev.nmr.texts = (c.nmr || {}).texts || prev.nmr.texts; c.nmr = prev.nmr; n++; }   // v5.21 · unsaved NMR rows stay through an in-place reload
     return n;
   }
   // v159 · one calendar date = one sheet. Default date: yesterday while its report is unsent (Draft / Returned / Not Created), else today.
@@ -5215,7 +5255,7 @@ const DPR = (function () {
       ((r && r.days) || []).forEach(x => { S.cal.days[x.report_date] = x; }); S.cal.loaded[m] = true; if (r && r.today) S.today = r.today;
     } catch (e) { console.error('[DPR] calendar', e); }
   }
-  const dirtyAll = () => { let n = 0; ['T', 'Y'].forEach(k => { if (k === 'Y' && S.same) return; inCtx(k, () => { n += dirtyCards().length + (S.npDirty ? 1 : 0); }); }); return n; };
+  const dirtyAll = () => { let n = 0; ['T', 'Y'].forEach(k => { if (k === 'Y' && S.same) return; inCtx(k, () => { n += dirtyCards().length + (S.npDirty ? 1 : 0) + (S.nmr && S.nmr.dirty ? 1 : 0); }); }); return n; };
   // v158.4 · 3-way guard. Resolves true when it is fine to go on (nothing unsaved, saved, or discarded on purpose); false = stay.
   let _leave = null;
   function askLeave(what) {
@@ -7042,7 +7082,7 @@ const DPR = (function () {
         if (o === 'h') ln.reason_code = d.rc || null;
       } else if (o === 'w') {
         ln.qty = x.wip ? 0 : num(x.qty); if (x.wip) ln.remarks = 'WIP — Worked, Nothing Completed'; else if (x.note) ln.remarks = x.note;
-        const left = Math.max(0, num(l.est_qty) - cumBase(l)); if (ln.qty > left + 0.0005) problems.push('Only ' + fmt(left) + ' ' + (l.uom || '') + ' Remains On ' + l.activity); if (isCount(l.uom) && Math.abs(ln.qty - Math.round(ln.qty)) > 0.0005) problems.push(l.activity + ' Is Counted In Whole ' + l.uom);
+        const left = Math.max(0, num(l.est_qty) - cumBase(l)); if (ln.qty > left + 0.0005 && !nmU(l.uom)) problems.push('Only ' + fmt(left) + ' ' + (l.uom || '') + ' Remains On ' + l.activity); if (isCount(l.uom) && Math.abs(ln.qty - Math.round(ln.qty)) > 0.0005) problems.push(l.activity + ' Is Counted In Whole ' + l.uom);
       } else { ln.reason_code = o === 'h' ? x.rc || null : null; ln.remarks = x.note || null; if (o === 'h' && !x.rc) problems.push('Pick The Hindrance Reason On ' + nm); }
       if (o === 'w') { if (!l.started_on || !l.start_locked) ln.started_on = x.started || l.started_on || PD(); if (staged(l) && x.note) ln.remarks = x.note; }
       ln.finish = !!x.fin;
@@ -7085,6 +7125,7 @@ const DPR = (function () {
     let ok = 0; const ks = S.R && !S.same ? ['T', 'Y'] : ['T'];   // v158 · today's work & manpower → T report, yesterday's progress → Y report
     for (const k of ks) {
       if (S.R) ctxUse(k);
+      if (S.nmr && S.nmr.dirty) { if (await nmPush()) ok++; else return false; }   // v5.21 · NMR rows first, their totals follow on the cards
       for (const g of dirtyCards()) { if (await saveCard(g)) ok++; else return false; }
       if (S.npDirty) { if (await npPush()) ok++; else return false; }
     }
@@ -8476,7 +8517,7 @@ const DPR = (function () {
   function pfFloor(k) { S.pfF = k || ''; S.mpo = null; redraw(); }
   function pfFind(v) { S.fs = String(v || '').trim() ? v : ''; redraw(); }
   function pfGo(wid) {   // Fix → back to the sheet, on that unit
-    const e = S.W[wid]; if (!e) return; S.prev = false; S.pft = attP(e.g, e.l) || !attW(e.g, e.l) ? 'prog' : 'lab'; S.pfF = pfFloorKey(e.g, e.l); S.pfU[pfCardKey(e.g, e.l)] = wid; S.fs = ''; if (!S.ecOld) { S.pfF = ''; S.ecP = false; const an = [...new Set(e.g.lines.map(z => z.activity))], lab = S.pft === 'lab'; S.ec = { t: S.pft, gid: e.g.wgroup_id, ak: (lab && an.length > 1 ? (linePkg(e.g, labLive(e.g)[0] || e.l) || '—') + '\u0001' + an.join(' + ') : (linePkg(e.g, e.l) || '—') + '\u0001' + e.l.activity), keep: false }; paint(); return; } paint();
+    const e = S.W[wid]; if (!e) return; S.prev = false; S.pft = attP(e.g, e.l) || !attW(e.g, e.l) ? 'prog' : 'lab'; S.pfF = pfFloorKey(e.g, e.l); S.pfU[pfCardKey(e.g, e.l)] = wid; S.fs = ''; if (!S.ecOld) { S.pfF = ''; S.ecP = false; const an = [...new Set(e.g.lines.map(z => z.activity))], lab = S.pft === 'lab'; S.ec = { t: S.pft, gid: e.g.wgroup_id, ak: (lab && an.length > 1 ? (linePkg(e.g, labLive(e.g)[0] || e.l) || '—') + '\u0001' + an.join(' + ') : (linePkg(e.g, e.l) || '—') + '\u0001' + e.l.activity), keep: false }; if (nmL(e.g, e.l)) S.ec.ak = 'NMR'; paint(); return; } paint();
     setTimeout(() => { const el = document.querySelector('#d2 .pf-card[data-k="' + CSS.escape(pfCardKey(e.g, e.l)) + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 40);
   }
   /* ----- the entry under the unit scroller ----- */
@@ -9036,17 +9077,215 @@ const DPR = (function () {
      pop-up that hosts the SAME entry blocks as before — labBlock (Labour, today) or pfEntry (Progress, yesterday) — so every control,
      setter and payload is unchanged. Labour and Progress stay apart: the pop-up shows only the tab it was opened from.
      ================================================================== */
+  /* ==================================================================
+     v5.21 · M134 · NMR (Mandays) — one pop-up for every Mandays activity of the sheet, trades together.
+       Labour (today D):   rows of Location · Work Involved · Contractor · labours per trade  → S.nmr.rows   (dpr_nmr_rows / dpr_nmr_heads)
+       Progress (D−1):     mandays against the earlier rows, per trade                         → S.nmr.prev  (dpr_nmr_mandays)
+     The rows are the breakdown; the day totals are written into the ordinary card drafts (today's status + crew heads by trade, yesterday's qty),
+     so the tiles, the counts, the review, the save and the send read them exactly as they read any other activity.
+     ================================================================== */
+  const nmR3 = v => Math.round(num(v) * 1000) / 1000;
+  const nmUid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+  function nmInit(n) {
+    n = n || {};
+    return { dirty: false, extra: {}, _x: false, texts: n.texts || [],
+      rows: (n.rows || []).map(r => ({ id: r.id, loc: r.loc_node_id, locName: r.loc_name || '', locPath: r.loc_path || r.loc_name || '', work: r.work || '', wv: r.work || '', con: r.contractor || '', h: Object.assign({}, r.heads || {}), okNew: true })),
+      prev: (n.prev || []).map(r => ({ id: r.id, date: r.work_date, locPath: r.loc_path || r.loc_name || '', work: r.work || '', con: r.contractor || '', h: Object.assign({}, r.heads || {}), m: Object.assign({}, r.mandays || {}) })) };
+  }
+  const nmSt = () => S.nmr || (S.nmr = nmInit(null));
+  const nmItems = () => allLines().filter(({ g, l }) => nmL(g, l) && !finL(l) && !heldL(g, l));
+  function nmTrade(l) {   // the trade an NMR activity's labours are counted under: the trade named in the activity, else Helper, else the first trade
+    S._nmT = S._nmT || {}; if (S._nmT[l.work_id]) return S._nmT[l.work_id];
+    const ts = ((S.masters && S.masters.trades) || []).filter(t => t.is_active !== false), a = String(l.activity || '').toLowerCase(); let best = null;
+    ts.forEach(t => { const n = String(t.trade_name || '').toLowerCase().trim(); if (!n) return; const re = new RegExp('(^|[^a-z])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(s|es)?([^a-z]|$)'); if (re.test(a) && (!best || n.length > String(best.trade_name).length)) best = t; });
+    const t = best || ts.find(x => x.trade_code === 'H') || ts[0] || { trade_code: 'H', trade_name: 'Helper' };
+    return (S._nmT[l.work_id] = { code: t.trade_code, name: best ? t.trade_name : short(String(l.activity || '').replace(/^labour charges for\s*/i, ''), 18) });
+  }
+  const nmCols = its => { const seen = new Set(), o = []; (its || nmItems()).forEach(({ g, l }) => { if (seen.has(l.work_id)) return; seen.add(l.work_id); o.push({ g, l, wid: l.work_id, name: tcase(nmTrade(l).name) }); }); return o.sort((a, b) => pfNatCmp(a.l.activity, b.l.activity)); };
+  const tcase = s => String(s || '').replace(/\s+/g, ' ').trim().replace(/(^|[\s\-\/(])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  const nmRowHeads = r => Object.values(r.h || {}).reduce((a, v) => a + num(v), 0);
+  const nmBlank = r => !r.loc && !String(r.work || '').trim() && !(nmRowHeads(r) > 0);
+  const nmOk = r => !!r.loc && !!String(r.work || '').trim() && !!r.con && nmRowHeads(r) > 0;
+  const nmPrevHas = wid => nmSt().prev.some(r => num(r.h[wid]) > 0);
+  const nmPendW = wid => nmSt().prev.some(r => num(r.h[wid]) > 0 && (r.m[wid] === '' || r.m[wid] == null));
+  function nmExtraInit() {   // quantity already on the sheet that no row explains (a sheet filled before v5.21) is kept as "Not In Rows"
+    const nm = nmSt(); if (nm._x) return; nm._x = true;
+    nmItems().forEach(({ g, l }) => { const x = lineX(g, l), w = l.work_id; if (x.out !== 'w' || !(num(x.qty) > 0)) return; const s = nm.prev.reduce((a, r) => a + (num(r.h[w]) > 0 ? num(r.m[w]) : 0), 0); if (num(x.qty) - s > 0.0005) nm.extra[w] = nmR3(num(x.qty) - s); });
+  }
+  function nmSync(part) {   // rows → the card drafts
+    const nm = nmSt(), its = nmItems(); nmExtraInit();
+    if (part === 'lab') {
+      const tot = {}; nm.rows.forEach(r => Object.entries(r.h || {}).forEach(([w, n]) => { tot[w] = num(tot[w]) + num(n); }));
+      const any = Object.values(tot).some(v => v > 0);
+      [...new Set(its.map(e => e.g))].forEach(g => { const d = dOf(g), by = new Map(), keep = (d.cons[0] || {}).con || '';
+        nm.rows.forEach(r => g.lines.forEach(l => { const n = num((r.h || {})[l.work_id]); if (!(n > 0)) return; const k = r.con || '', c = by.get(k) || { con: k, heads: {} }, t = nmTrade(l).code; c.heads[t] = num(c.heads[t]) + n; by.set(k, c); }));
+        d.cons = by.size ? [...by.values()] : [{ con: keep, heads: {} }]; d.rows = {};
+        g.lines.forEach(l => { if (finT(g, l) || heldL(g, l)) return; const t = tOf(g, l);
+          if (num(tot[l.work_id]) > 0) { if (t.out !== 'w') { t.out = 'w'; t.rc = ''; } }
+          else if (any) { if (t.out === 'w' || t.out === '') t.out = 'n'; }
+          else if (t.out === 'w') t.out = ''; });
+        markDirty(g); });
+    } else {
+      its.forEach(({ g, l }) => { const x = lineX(g, l), w = l.work_id; let has = false, s = 0;
+        nm.prev.forEach(r => { if (!(num(r.h[w]) > 0)) return; const v = r.m[w]; if (v !== '' && v != null) { has = true; s += num(v); } });
+        const ex = nm.extra[w]; if (ex !== '' && ex != null) { has = true; s += num(ex); }
+        if (has) { x.out = 'w'; x.qty = nmR3(s); x.wip = false; x.fin = false; }
+        else if (nmPrevHas(w)) { x.out = 'w'; x.qty = 0; x.wip = false; x.fin = false; }
+        else if (x.out === 'w' && !x.wip) x.qty = 0;
+        markDirty(g); });
+    }
+  }
+  function nmTouch(part) { const nm = nmSt(); nm.dirty = true; nmSync(part); redraw(); }
+  function nmAct(items) {   // the one NMR tile of the sheet
+    const its = (items || nmItems()); if (!its.length) return null; const cols = nmCols(its);
+    return { key: 'NMR', pkg: linePkg(its[0].g, its[0].l) || 'NMR', act: 'NMR · ' + cols.map(c => c.name).join(' · '), nmr: true, tiles: [{ nmr: true, g: its[0].g, ls: its.map(e => e.l), its }] };
+  }
+  function nmInfo(T, t) {
+    const nm = nmSt(), its = T.its || nmItems(), club = false;
+    if (t === 'lab') { const rows = nm.rows.filter(r => !nmBlank(r)), n = rows.reduce((a, r) => a + nmRowHeads(r), 0), bad = rows.some(r => !nmOk(r)), os = its.filter(e => !finT(e.g, e.l)).map(e => outT(e.g, e.l));
+      const noR = its.some(e => tReasonMissing(e.g, e.l)), pend = bad || noR || (!n && os.some(o => o === ''));
+      return { name: 'NMR Labour', club, pend, n, sub: '', cls: pend ? 'p' : n ? 'w' : os.length && os.every(o => o === 'h') ? 'h' : 'n',
+        txt: bad ? 'Row Incomplete' : n ? fmt(n) + (n === 1 ? ' Labour' : ' Labours') + ' · ' + rows.length + (rows.length === 1 ? ' Row' : ' Rows') : noR ? 'Hindrance · Reason?' : os.length && os.every(o => o === 'h') ? 'Hindrance' : os.length && os.every(o => o) ? 'No Work' : 'Pending' }; }
+    const pendR = its.some(e => nmPendW(e.l.work_id)), qm = its.some(e => { const x = lineX(e.g, e.l); return !pfStartsToday(e.g, e.l) && ((x.out === 'w' && !x.wip && !(num(x.qty) > 0)) || (outOf(e.g, e.l) === '' && startedB(e.l))); });
+    const s = its.reduce((a, e) => { const x = lineX(e.g, e.l); return a + (x.out === 'w' ? num(x.qty) : 0); }, 0), pend = pendR || qm;
+    return { name: 'NMR Mandays', club, pend, n: 0, sub: '', cls: pend ? 'p' : s ? 'd' : 'n', txt: pend ? 'Pending' : s ? fmt(s) + ' Mandays' : 'No Labour ' + dsh(PD()) };
+  }
+  // ---- location list (the whole tree, any level) ----
+  async function nmLocLoad() {
+    if (S.nmLocs || S._nmLL) return; S._nmLL = true;
+    try {
+      const { data, error } = await sb.from('location_nodes').select('id,name,parent_id,sort_order').eq('is_active', true); if (error) throw error;
+      const by = {}; (data || []).forEach(n => { by[n.id] = n; });
+      const path = n => { const p = []; let c = n, k = 0; while (c && k++ < 30) { p.unshift(c.name); c = by[c.parent_id]; } return p; };
+      const ord = n => { const p = []; let c = n, k = 0; while (c && k++ < 30) { p.unshift(String(1e6 + num(c.sort_order)).slice(1) + c.name); c = by[c.parent_id]; } return p.join('\u0001'); };
+      S.nmLocs = (data || []).map(n => { const p = path(n); return { id: n.id, name: n.name, up: p.slice(0, -1).join(' › '), path: p.join(' › '), o: ord(n) }; }).sort((a, b) => pfNatCmp(a.o, b.o));
+      if (!S.nmLocs.length) throw new Error('empty');
+    } catch (e) {
+      try { const r = await rpc('rpc_dpr_location_search', { p_q: null, p_limit: 2000 }); S.nmLocs = (r || []).map(x => ({ id: x.loc_node_id, name: x.name, up: x.path || '', path: (x.path ? x.path + ' › ' : '') + x.name })); }
+      catch (e2) { S.nmLocs = []; toast(err(e2, 'Could Not Load The Locations'), 'error'); }
+    }
+    S._nmLL = false; ecPaint();
+  }
+  // ---- Work Involved: suggestions and the spelling check ----
+  function nmLev(a, b) { if (a === b) return 0; if (Math.abs(a.length - b.length) > 2) return 9; const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; for (let j = 1; j <= b.length; j++) m[i][j] = i ? Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return m[a.length][b.length]; }
+  function nmTexts(skip) {   // every Work Involved used on this project, plus the ones on this sheet
+    const by = new Map(); (nmSt().texts || []).forEach(x => by.set(String(x.t).toLowerCase(), { t: x.t, n: num(x.n) }));
+    nmSt().rows.forEach((r, i) => { if (i === skip) return; const t = String(r.wv || '').trim(); if (!t) return; const k = t.toLowerCase(); if (!by.has(k)) by.set(k, { t, n: 0 }); });
+    return [...by.values()].sort((a, b) => b.n - a.n || pfNatCmp(a.t, b.t));
+  }
+  function nmNear(i) {   // an existing entry this row's text is a slip of (never the same text)
+    const r = nmSt().rows[i]; if (!r || r.okNew) return null; const q = String(r.work || '').trim().toLowerCase(); if (q.length < 4) return null; const all = nmTexts(i);
+    if (all.some(x => x.t.toLowerCase() === q)) return null;
+    let best = null, bd = 9; all.forEach(x => { const d = nmLev(q, x.t.toLowerCase()); if (d > 0 && d <= 2 && d < bd) { best = x; bd = d; } }); return best;
+  }
+  function nmSug(i) {
+    const r = nmSt().rows[i], q = String(r.work || '').trim(), all = nmTexts(i), ql = q.toLowerCase();
+    const list = (q ? all.filter(x => x.t.toLowerCase() !== ql && fz(x.t, q)) : all).slice(0, 8), exact = all.some(x => x.t.toLowerCase() === ql);
+    return list.map(x => `<button type="button" onmousedown="DPR.nmUse(${i},'${cdQ(x.t)}')">${esc(x.t)}${x.n ? `<span>Used ${x.n} Time${x.n === 1 ? '' : 's'}</span>` : ''}</button>`).join('') + (q && !exact && !nmNear(i) ? `<button type="button" class="nw" onmousedown="DPR.nmKeep(${i})">＋ Add “${esc(tcase(q))}”</button>` : '');
+  }
+  // ---- handlers ----
+  function nmUi(i, k) { const u = S.nmUi; S.nmUi = u && u.i === i && u.k === k ? null : { i, k, q: '' }; if (S.nmUi && k === 'loc') nmLocLoad(); ecPaint(); if (S.nmUi && k === 'loc') setTimeout(() => { const el = document.querySelector('#dprEc [data-k="nmlq"]'); if (el) { el.value = ''; el.focus(); } }, 30); }
+  function nmLq(v) { if (S.nmUi) { S.nmUi.q = v; ecPaint(); } }
+  function nmPick(i, id) { const r = nmSt().rows[i], n = (S.nmLocs || []).find(x => x.id === id); if (!r || !n) return; r.loc = n.id; r.locName = n.name; r.locPath = n.path; S.nmUi = null; nmTouch('lab'); }
+  function nmWf(i) { if (!(S.nmUi && S.nmUi.k === 'work' && S.nmUi.i === i)) { S.nmUi = { i, k: 'work' }; ecPaint(); } }
+  function nmW(i, v, pos) { const r = nmSt().rows[i]; if (!r) return; r.work = v; r.okNew = false; nmSt().dirty = true; S.nmUi = { i, k: 'work' }; ecPaint();
+    const el = document.querySelector('#dprEc [data-k="nmw' + i + '"]'); if (el) { if (el.value !== v) el.value = v; if (document.activeElement !== el) el.focus(); try { const p = pos == null ? v.length : pos; el.setSelectionRange(p, p); } catch (e) { /* not a text field */ } } }
+  function nmWb(i) { setTimeout(() => { const r = nmSt().rows[i]; if (!r) return; const a = document.activeElement; if (a && a.dataset && a.dataset.k === 'nmw' + i) return;
+      const all = nmTexts(i), t = tcase(r.work), hit = all.find(x => x.t.toLowerCase() === t.toLowerCase()); r.work = r.wv = hit ? hit.t : t; if (hit) r.okNew = true;
+      if (S.nmUi && S.nmUi.k === 'work' && S.nmUi.i === i) S.nmUi = null; nmTouch('lab'); }, 160); }
+  function nmUse(i, t) { const r = nmSt().rows[i]; if (!r) return; r.work = r.wv = t; r.okNew = true; S.nmUi = null; nmTouch('lab'); }
+  function nmKeep(i) { const r = nmSt().rows[i]; if (!r) return; r.work = r.wv = tcase(r.work); r.okNew = true; S.nmUi = null; nmTouch('lab'); }
+  function nmSet(i, k, v) { const r = nmSt().rows[i]; if (!r) return; r[k] = v; nmTouch('lab'); }
+  function nmH(i, wid, v) { const r = nmSt().rows[i]; if (!r) return; const n = Math.max(0, Math.round(num(v))); if (n > 0) r.h[wid] = n; else delete r.h[wid]; nmTouch('lab'); }
+  function nmDel(i) { nmSt().rows.splice(i, 1); S.nmUi = null; nmTouch('lab'); }
+  function nmAdd() { const nm = nmSt(), last = nm.rows[nm.rows.length - 1], its = nmItems(), wo = its.length ? woOf(its[0].g) : null, c0 = its.length ? ((dOf(its[0].g).cons[0] || {}).con || '') : '';
+    nm.rows.push({ id: nmUid(), loc: '', locName: '', locPath: '', work: '', wv: '', con: last ? last.con : (c0 || (wo ? wo.contractor_code : '')), h: {}, okNew: false }); S.nmUi = null; nm.dirty = true; ecPaint();
+    setTimeout(() => { const bd = document.querySelector('#dprEc .ec-bd'); if (bd) bd.scrollTop = bd.scrollHeight; }, 30); }
+  function nmM(i, wid, v) { const r = nmSt().prev[i]; if (!r) return; r.m[wid] = v === '' || v == null ? '' : Math.max(0, nmR3(v)); nmTouch('prog'); }
+  function nmX(wid, v) { nmExtraInit(); nmSt().extra[wid] = v === '' || v == null ? '' : Math.max(0, nmR3(v)); nmTouch('prog'); }
+  function nmNo() { nmItems().forEach(({ g, l }) => { if (finT(g, l)) return; const t = tOf(g, l); if (t.out !== 'w') { t.out = 'n'; t.rc = ''; } markDirty(g); }); S.nmUi = null; redraw(); }
+  function nmHi() { S.nmUi = S.nmUi && S.nmUi.k === 'h' ? null : { k: 'h', i: -1 }; ecPaint(); }
+  function nmRc(rc) { if (!rc) return; nmItems().forEach(({ g, l }) => { if (finT(g, l)) return; const t = tOf(g, l); if (t.out !== 'w') { t.out = 'h'; t.rc = rc; } markDirty(g); }); S.nmUi = null; redraw(); }
+  async function nmPush() {   // the rows, as they stand, to the report (the totals follow through the cards)
+    const nm = nmSt(); if (S.locked || !S.sub) { nm.dirty = false; return true; }
+    const rows = nm.rows.filter(r => !nmBlank(r));
+    for (let i = 0; i < rows.length; i++) { const r = rows[i], lab = 'NMR Row ' + (i + 1) + (r.wv ? ' (' + r.wv + ')' : '');
+      if (!r.loc) { toast(lab + ' — Pick The Location', 'warn'); return false; } if (!String(r.wv || r.work || '').trim()) { toast(lab + ' — Enter The Work Involved', 'warn'); return false; }
+      if (!r.con) { toast(lab + ' — Pick The Contractor', 'warn'); return false; } if (!(nmRowHeads(r) > 0)) { toast(lab + ' — Enter The Labours', 'warn'); return false; } }
+    const mandays = []; nm.prev.forEach(r => Object.entries(r.h || {}).forEach(([w, n]) => { if (num(n) > 0 && r.m[w] !== '' && r.m[w] != null) mandays.push({ row_id: r.id, work_id: w, mandays: num(r.m[w]) }); }));
+    try { await rpc('rpc_dpr_nmr_save', { p_submission_id: S.sub.id, p: { rows: rows.map(r => ({ id: r.id, loc_node_id: r.loc, work: r.wv || tcase(r.work), contractor: r.con, heads: r.h })), mandays } }); nm.dirty = false; return true; }
+    catch (e) { toast(err(e, 'Could Not Save The NMR Rows'), 'error', 9000); return false; }
+  }
+  // ---- the pop-up ----
+  const nmVar = (est, used) => { const v = nmR3(used - est); return !(est > 0) ? '' : v > 0.0005 ? `<i class="ov">+${fmt(v)} Over · +${Math.round(v / est * 100)}%</i>` : `<i class="un">${fmt(-v)} Left</i>`; };
+  function nmPop(a, T, ro, t) {
+    const nm = nmSt(), cols = nmCols(T.its), ui = S.nmUi; nmExtraInit();
+    const head = `<div class="ec-mh"><div><b>${esc(tcase(a.pkg))}</b><small>${esc(cols.map(c => c.name).join(' · '))} · Mandays</small></div><span class="mk ${t}">${t === 'lab' ? 'Labour · ' + esc(dsh(S.to)) : 'Progress · ' + esc(dsh(PD()))}</span><button title="Close" onclick="DPR.ecShut()">✕</button></div>`;
+    const foot = `<div class="ec-mf"><span class="sp"></span><button class="ec-b pri" onclick="DPR.ecShut()">Done</button></div>`;
+    let b = '';
+    if (t === 'lab') {
+      const tot = cols.map(c => nm.rows.reduce((s, r) => s + num(r.h[c.wid]), 0)), all = tot.reduce((x, y) => x + y, 0), os = T.its.filter(e => !finT(e.g, e.l)).map(e => outT(e.g, e.l));
+      const isN = !all && os.length > 0 && os.every(o => o === 'n'), isH = !all && os.length > 0 && os.every(o => o === 'h'), rc0 = isH ? (tOf(T.its[0].g, T.its[0].l).rc || '') : '';
+      b += `<div class="nm-sum"><div class="pk"><b>${fmt(all)}</b>Labours Today</div>${cols.map((c, k) => `<div class="pk"><b>${fmt(tot[k])}</b>${esc(c.name)}</div>`).join('')}${ro ? '' : `<span class="hn"><button type="button" class="${isH || (ui && ui.k === 'h') ? 'on h' : ''}" title="Hindrance — No NMR Labour Could Work Today" onclick="DPR.nmHi()">H</button><button type="button" class="${isN ? 'on n' : ''}" title="No NMR Labour Today" onclick="DPR.nmNo()">N</button></span>`}</div>`;
+      if (!ro && (isH || (ui && ui.k === 'h'))) b += `<div class="nm-hr"><select data-k="nmrc" onchange="DPR.nmRc(this.value)"><option value="">Hindrance Reason…</option>${(S.masters.hindrance_reasons || []).filter(x => x.is_active !== false || x.reason_code === rc0).map(x => `<option value="${esc(x.reason_code)}" ${x.reason_code === rc0 ? 'selected' : ''}>${esc(x.reason_text)}</option>`).join('')}</select></div>`;
+      if (ro) b += nmTblLab(cols) || `<div class="d2-empty"><b>${isH ? 'Hindrance' : isN ? 'No NMR Labour' : 'No NMR Rows'} · ${esc(dsh(S.to))}</b></div>`;
+      else {
+        b += nm.rows.map((r, i) => { const near = nmNear(i), open = ui && ui.i === i ? ui.k : '';
+          let dd = '';
+          if (open === 'loc') { const q = ui.q || '', L = (S.nmLocs || []).filter(x => fz(x.path, q)).slice(0, 80);
+            dd = `<div class="nm-dd"><div class="q"><input data-k="nmlq" placeholder="Search Location" autocomplete="off" oninput="DPR.nmLq(this.value)"></div><div class="ls">${!S.nmLocs ? '<div class="mt">Loading…</div>' : L.length ? L.map(x => `<button type="button" onclick="DPR.nmPick(${i},'${x.id}')">${x.up ? `<small>${esc(x.up)} ›</small> ` : ''}${esc(x.name)}</button>`).join('') : '<div class="mt">No Match</div>'}</div></div>`; }
+          const sg = open === 'work' ? nmSug(i) : '';
+          return `<div class="nm-row ${nmOk(r) && !near ? '' : 'new'}"><div class="nm-f loc"><label>Location</label><button type="button" class="nm-sel ${r.loc ? '' : 'ph'}" title="${esc(r.locPath)}" onclick="DPR.nmUi(${i},'loc')"><span>${r.loc ? esc(pathTail(r.locPath) || r.locName) : 'Pick Location'}</span><i>▾</i></button>${dd}</div>
+            <div class="nm-f work"><label>Work Involved</label><input data-k="nmw${i}" value="${esc(r.work)}" placeholder="Type Or Pick" maxlength="120" autocomplete="off" onfocus="DPR.nmWf(${i})" oninput="DPR.nmW(${i},this.value,this.selectionStart)" onblur="DPR.nmWb(${i})">${sg ? `<div class="nm-dd"><div class="ls">${sg}</div></div>` : ''}${near ? `<div class="nm-wn">Looks Like <b>${esc(near.t)}</b>${near.n ? ' · Used ' + near.n + ' Time' + (near.n === 1 ? '' : 's') : ''}<div><button type="button" class="ok" onmousedown="DPR.nmUse(${i},'${cdQ(near.t)}')">Use ${esc(near.t)}</button><button type="button" onmousedown="DPR.nmKeep(${i})">Add As New</button></div></div>` : ''}</div>
+            <div class="nm-f cn"><label>Contractor</label><select data-k="nmc${i}" onchange="DPR.nmSet(${i},'con',this.value)"><option value="">Pick…</option>${[...new Set((S._cons || []).concat(r.con ? [r.con] : []))].map(c => `<option value="${esc(c)}" ${c === r.con ? 'selected' : ''}>${esc(conName(c))}</option>`).join('')}</select></div>
+            <div class="nm-ts">${cols.map((c, k) => `<div class="nm-f num"><label>${esc(c.name)}</label><input type="number" inputmode="numeric" min="0" step="1" data-k="nmh${i}_${k}" value="${num(r.h[c.wid]) > 0 ? num(r.h[c.wid]) : ''}" onchange="DPR.nmH(${i},'${c.wid}',this.value)"></div>`).join('')}</div>
+            <button type="button" class="nm-x" title="Remove This Row" onclick="DPR.nmDel(${i})">✕</button></div>`; }).join('');
+        b += `<button type="button" class="nm-add" onclick="DPR.nmAdd()">＋ Add Location · Work</button>`;
+      }
+    } else {
+      b += `<div class="nm-tr">${cols.map(c => { const x = lineX(c.g, c.l), d = x.out === 'w' ? num(x.qty) : 0, used = cumBase(c.l) + d, est = num(c.l.est_qty); return `<div class="tc ${est > 0 && used > est + 0.0005 ? 'ov' : ''}"><b>${esc(c.name)}</b><i>${fmt(d)} Mandays ${esc(dsh(PD()))}</i><i>Used ${fmt(used)} / ${fmt(est)}</i>${nmVar(est, used)}</div>`; }).join('')}</div>`;
+      const rows = nm.prev.map((r, i) => ({ r, i })).filter(z => nmRowHeads(z.r) > 0), exW = cols.filter(c => !nmPrevHas(c.wid) && ((nm.extra[c.wid] !== undefined && nm.extra[c.wid] !== '') || (lineX(c.g, c.l).out === 'w' && !pfStartsToday(c.g, c.l) && startedB(c.l))));
+      b += rows.map(({ r, i }) => { const pend = cols.some(c => num(r.h[c.wid]) > 0 && (r.m[c.wid] === '' || r.m[c.wid] == null));
+        return `<div class="nm-prow ${pend ? 'pd' : ''}"><div class="tt"><b>${esc(r.work)}</b><small>${esc(pathTail(r.locPath))} · ${esc(conName(r.con))}${r.date !== PD() ? ' · ' + esc(dsh(r.date)) : ''}</small></div><div class="nm-ts">${cols.map((c, k) => num(r.h[c.wid]) > 0
+          ? `<div class="nm-f num ${r.m[c.wid] === '' || r.m[c.wid] == null ? 'pd' : ''}"><label>${esc(c.name)} · ${fmt(r.h[c.wid])} Lab.</label>${ro ? `<span class="ro">${r.m[c.wid] === '' || r.m[c.wid] == null ? '—' : fmt(r.m[c.wid])}</span>` : `<input type="number" inputmode="decimal" min="0" step="any" placeholder="Mandays" data-k="nmm${i}_${k}" value="${r.m[c.wid] === '' || r.m[c.wid] == null ? '' : num(r.m[c.wid])}" onchange="DPR.nmM(${i},'${c.wid}',this.value)">`}</div>`
+          : `<div class="nm-f num off"><label>${esc(c.name)}</label><span class="ro">—</span></div>`).join('')}</div></div>`; }).join('');
+      if (exW.length) b += `<div class="nm-prow"><div class="tt"><b>Not In Rows</b><small>Mandays Of ${esc(dsh(PD()))} With No Location · Work Row</small></div><div class="nm-ts">${cols.map((c, k) => exW.indexOf(c) >= 0
+          ? `<div class="nm-f num"><label>${esc(c.name)}</label>${ro ? `<span class="ro">${fmt(nm.extra[c.wid])}</span>` : `<input type="number" inputmode="decimal" min="0" step="any" placeholder="Mandays" data-k="nmx${k}" value="${nm.extra[c.wid] === '' || nm.extra[c.wid] == null ? '' : num(nm.extra[c.wid])}" onchange="DPR.nmX('${c.wid}',this.value)">`}</div>`
+          : `<div class="nm-f num off"><label>${esc(c.name)}</label><span class="ro">—</span></div>`).join('')}</div></div>`;
+      if (!rows.length && !exW.length) b += `<div class="d2-empty"><b>No NMR Labour On ${esc(dsh(PD()))}</b></div>`;
+    }
+    return `<div class="ec-md nm-md">${head}<div class="ec-bd nm ${ui && (ui.k === 'loc' || ui.k === 'work') ? 'ddo' : ''}">${b}</div>${foot}</div>`;
+  }
+  // ---- review tables (the day report, the sent report, the manager's view of one report) ----
+  function nmTblLab(cols) {
+    const nm = nmSt(), rows = nm.rows.filter(r => nmRowHeads(r) > 0); cols = cols || nmCols(); if (!rows.length || !cols.length) return '';
+    return `<div class="an-x"><table class="an-t nm-t"><thead><tr><th>Location</th><th>Work Involved</th>${cols.map(c => `<th class="n">${esc(c.name)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${rows.map(r => `<tr><td title="${esc(r.locPath)}">${esc(pathTail(r.locPath) || r.locName)}</td><td><b>${esc(r.wv || r.work)}</b>${r.con ? ` <span class="cp">${esc(erCsh(conName(r.con)))}</span>` : ''}</td>${cols.map(c => `<td class="n">${num(r.h[c.wid]) > 0 ? fmt(r.h[c.wid]) : '<span class="an-mut">·</span>'}</td>`).join('')}<td class="n">${fmt(nmRowHeads(r))}</td></tr>`).join('')}<tr class="tot"><td colspan="2">Total</td>${cols.map(c => `<td class="n">${fmt(rows.reduce((s, r) => s + num(r.h[c.wid]), 0))}</td>`).join('')}<td class="n">${fmt(rows.reduce((s, r) => s + nmRowHeads(r), 0))}</td></tr></tbody></table></div>`;
+  }
+  function nmTblPrg(cols) {
+    const nm = nmSt(); cols = cols || nmCols(); if (!cols.length) return ''; nmExtraInit();
+    const rows = nm.prev.filter(r => cols.some(c => num(r.h[c.wid]) > 0 && r.m[c.wid] !== '' && r.m[c.wid] != null)), ex = cols.some(c => num(nm.extra[c.wid]) > 0);
+    const dq = c => { const x = lineX(c.g, c.l); return x.out === 'w' ? num(x.qty) : 0; }, cell = (r, c) => num(r.h[c.wid]) > 0 ? `${fmt(r.h[c.wid])} <span class="an-mut">·</span> ${r.m[c.wid] === '' || r.m[c.wid] == null ? '—' : '<b>' + fmt(r.m[c.wid]) + '</b>'}` : '<span class="an-mut">·</span>';
+    if (!rows.length && !ex && !cols.some(c => cumBase(c.l) > 0)) return '';
+    return `<div class="an-x"><table class="an-t nm-t"><thead><tr><th>Location</th><th>Work Involved</th>${cols.map(c => `<th class="n">${esc(c.name)}<small>Labours · Mandays</small></th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td title="${esc(r.locPath)}">${esc(pathTail(r.locPath))}</td><td><b>${esc(r.work)}</b>${r.con ? ` <span class="cp">${esc(erCsh(conName(r.con)))}</span>` : ''}${r.date !== PD() ? ` <span class="an-mut">${esc(dsh(r.date))}</span>` : ''}</td>${cols.map(c => `<td class="n">${cell(r, c)}</td>`).join('')}</tr>`).join('')}${ex ? `<tr><td colspan="2">Not In Rows</td>${cols.map(c => `<td class="n">${num(nm.extra[c.wid]) > 0 ? '<b>' + fmt(nm.extra[c.wid]) + '</b>' : '<span class="an-mut">·</span>'}</td>`).join('')}</tr>` : ''}
+      <tr class="tot"><td colspan="2">Mandays ${esc(dsh(PD()))}</td>${cols.map(c => `<td class="n">${fmt(dq(c))}</td>`).join('')}</tr><tr><td colspan="2">Estimate</td>${cols.map(c => `<td class="n">${fmt(c.l.est_qty)}</td>`).join('')}</tr><tr><td colspan="2">Used Till ${esc(dsh(PD()))}</td>${cols.map(c => `<td class="n">${fmt(cumBase(c.l) + dq(c))}</td>`).join('')}</tr>
+      <tr class="tot"><td colspan="2">Variation</td>${cols.map(c => { const est = num(c.l.est_qty), u = cumBase(c.l) + dq(c), v = nmR3(u - est); return `<td class="n ${est > 0 && v > 0.0005 ? 'nm-ov' : ''}">${!(est > 0) ? '—' : v > 0.0005 ? '+' + fmt(v) + ' Over · +' + Math.round(v / est * 100) + '%' : fmt(-v) + ' Left'}</td>`; }).join('')}</tr></tbody></table></div>`;
+  }
+  const nmRev = t => { const cols = nmCols(allLines().filter(({ g, l }) => nmL(g, l))); if (!cols.length) return ''; const tb = t === 'lab' ? nmTblLab(cols) : nmTblPrg(cols); return tb ? `<div class="an-sec"><h3>NMR · ${t === 'lab' ? 'Labour By Location · Work' : 'Mandays By Location · Work'}</h3><span class="an-cnt">${t === 'lab' ? fmt(nmSt().rows.reduce((s, r) => s + nmRowHeads(r), 0)) + ' Labours' : fmt(cols.reduce((s, c) => { const x = lineX(c.g, c.l); return s + (x.out === 'w' ? num(x.qty) : 0); }, 0)) + ' Mandays'}</span></div>` + tb : ''; };
+
   function ecModel(M) {
-    const t = pfTabOf(), acts = new Map(), seen = new Set();
+    const t = pfTabOf(), acts = new Map(), seen = new Set(), nmIt = [];
     const A = (pkg, act) => { const k = pkg + '\u0001' + act; if (!acts.has(k)) acts.set(k, { key: k, pkg, act, tiles: [] }); return acts.get(k); };
     M.cards.forEach(c => c.items.forEach(it => { const g = it.g, l = it.l;
+      if (nmL(g, l)) { if (!finL(l) && !heldL(g, l)) nmIt.push(it); return; }   // v5.21 · every Mandays activity goes into the one NMR tile
       if (t === 'lab') { if (seen.has(g)) return; seen.add(g); const ls = labLive(g); if (!ls.length) return;
         const an = [...new Set(g.lines.map(x => x.activity))]; (an.length > 1 ? A(linePkg(g, ls[0]) || '—', an.join(' + ')) : A(c.pkg, an[0])).tiles.push({ g, ls }); return; }
       if (pfStartsToday(g, l)) return;
       const a = A(c.pkg, c.act); let T = a.tiles.find(x => x.g === g); if (!T) a.tiles.push(T = { g, ls: [] }); T.ls.push(l); }));
-    return { t, acts: [...acts.values()] };
+    const na = nmIt.length && (t === 'lab' ? nmIt.some(e => !finT(e.g, e.l)) : (nmSt().prev.length > 0 || nmIt.some(e => !pfStartsToday(e.g, e.l)))) ? nmAct(nmIt) : null;
+    return { t, acts: (na ? [na] : []).concat([...acts.values()]) };
   }
   function ecInfo(T, t) {   // what a tile says
+    if (T.nmr) return nmInfo(T, t);
     const g = T.g, locs = T.ls.map(l => lineLoc(g, l)), name = locs[0] + (locs.length > 1 ? ' +' + (locs.length - 1) : ''), club = g.lines.length > 1;
     if (t === 'lab') { const st = labState(g), pend = !labDone(g), n = labHeadsAll(g);
       return { name, club, pend, n: st === 'w' ? n : 0, cls: pend ? 'p' : st === 'w' ? 'w' : st === 'h' ? 'h' : 'n', sub: '',
@@ -9074,9 +9313,9 @@ const DPR = (function () {
     }
     const cards = E.acts.map(a => {
       const ts = a.tiles.map(T => ({ T, I: ecInfo(T, t) })).filter(x => !S.ecP || x.I.pend); if (!ts.length) return '';
-      const nL = ts.reduce((n, x) => n + x.T.ls.length, 0), nP = ts.filter(x => x.I.pend).length, H = ts.reduce((n, x) => n + x.I.n, 0);
-      return `<div class="ec-c"><div class="ech"><b>${esc(a.act)}</b><span>${esc(a.pkg)}</span><div class="m"><span class="ec-pl">${nL} Location${nL === 1 ? '' : 's'}</span>${t === 'lab' ? `<span class="ec-pl w">${fmt(H)} Heads</span>` : ''}${nP ? `<span class="ec-pl p">${nP} Pending</span>` : '<span class="ec-pl w">Filled</span>'}</div></div><div class="ec-tl">${ts.map(({ T, I }) => { const tk = cm && T.g.lines.every(l => S.ticks.has(l.work_id));
-        return `<button class="ec-ti ${I.cls} ${tk ? 'tk' : ''}" title="${esc(T.ls.map(l => lineLoc(T.g, l)).join(' · '))}" onclick="${cm ? `DPR.tick('${T.g.lines[0].work_id}',${tk ? 'false' : 'true'})` : `DPR.ecOpen('${t}','${T.g.wgroup_id}','${cdQ(a.key)}')`}"><b>${tk ? '☑ ' : ''}${esc(I.name)}${I.club ? '<span class="ec-pl o">Club</span>' : ''}</b>${I.sub ? `<span class="sx">${esc(I.sub)}</span>` : ''}<span>${esc(I.txt)}</span></button>`; }).join('')}</div></div>`; }).join('');
+      const nL = ts.reduce((n, x) => n + (x.T.nmr ? Math.max(1, new Set(nmSt().rows.filter(r => r.loc).map(r => r.loc)).size) : x.T.ls.length), 0), nP = ts.filter(x => x.I.pend).length, H = ts.reduce((n, x) => n + x.I.n, 0);
+      return `<div class="ec-c"><div class="ech"><b>${esc(a.act)}</b><span>${esc(a.pkg)}</span><div class="m"><span class="ec-pl">${nL} Location${nL === 1 ? '' : 's'}</span>${t === 'lab' ? `<span class="ec-pl w">${fmt(H)} Heads</span>` : ''}${nP ? `<span class="ec-pl p">${nP} Pending</span>` : '<span class="ec-pl w">Filled</span>'}</div></div><div class="ec-tl">${ts.map(({ T, I }) => { const tk = cm && !T.nmr && T.g.lines.every(l => S.ticks.has(l.work_id));
+        return `<button class="ec-ti ${I.cls} ${tk ? 'tk' : ''}" title="${esc(T.ls.map(l => lineLoc(T.g, l)).join(' · '))}" onclick="${cm && !T.nmr ? `DPR.tick('${T.g.lines[0].work_id}',${tk ? 'false' : 'true'})` : `DPR.ecOpen('${t}','${T.g.wgroup_id}','${cdQ(a.key)}')`}"><b>${tk ? '☑ ' : ''}${esc(I.name)}${I.club ? '<span class="ec-pl o">Club</span>' : ''}</b>${I.sub ? `<span class="sx">${esc(I.sub)}</span>` : ''}<span>${esc(I.txt)}</span></button>`; }).join('')}</div></div>`; }).join('');
     h += cards ? `<div class="ec-grid">${cards}</div>` : `<div class="d2-empty"><b>${S.ecP && E.acts.length ? 'Nothing Pending Here' : t === 'prog' && M.cards.length ? 'No Progress To Enter' : 'No Match'}</b>${S.fs && !ro ? `<div><button class="d2-btn navy big" style="margin-top:10px" onclick="DPR.pfAdd(1)">＋ Add “${esc(S.fs)}” From The Estimate</button></div>` : ''}</div>`;
     if (t === 'lab') { const pend = labCards().filter(g => { const st = labState(g); return st === '' || st === 'mix'; }).length;
       if (pend && !ro) h += `<div class="pf lab ec-s"><div class="lab-rest"><span><b>${pend}</b> Activit${pend === 1 ? 'y' : 'ies'} Still Need Labour, Hindrance Or No Work</span><button class="lb" onclick="DPR.labRest()">No Work For The Rest</button></div></div>`;
@@ -9084,13 +9323,15 @@ const DPR = (function () {
     return h + cdWaiting(live, o) + '<div class="ec-end"></div>';
   }
   function ecFind(E) {   // the open tile, from the list as it stands; a tile that left the list (filter, hold, split) falls back to its card
+    if (E.ak === 'NMR') { const na = ecModel(pfModel(false)).acts.find(x => x.key === 'NMR') || nmAct(); return na ? { a: na, T: na.tiles[0] } : null; }
     const g = G(E.gid); if (!g) return null; const Mo = ecModel(pfModel(false)), a = Mo.acts.find(x => x.key === E.ak), T = a && a.tiles.find(x => x.g === g);
     if (T) return { a, T }; const act = String(E.ak).split('\u0001')[1] || '';
     const ls = E.t === 'lab' ? labLive(g) : g.lines.filter(l => l.activity === act && !pfStartsToday(g, l)); if (!ls.length) return null;
     return { a: { key: E.ak, pkg: String(E.ak).split('\u0001')[0], act, tiles: [{ g, ls }] }, T: { g, ls } };
   }
   function ecPop() {
-    const E = S.ec, F = ecFind(E); if (!F) return ''; const { a, T } = F, g = T.g, ro = isRo(), t = E.t, l0 = T.ls[0], fk = pfFloorKey(g, l0);
+    const E = S.ec, F = ecFind(E); if (!F) return ''; if (F.T.nmr) return nmPop(F.a, F.T, isRo(), E.t);
+    const { a, T } = F, g = T.g, ro = isRo(), t = E.t, l0 = T.ls[0], fk = pfFloorKey(g, l0);
     let body;
     if (t === 'lab') body = `<div class="pf lab"><article class="lab-c t1">${labBlock(g, ro, false)}</article></div>`;
     else { const all = pfModel(true).cards, cOf = l => all.find(c => c.key === pfCardKey(g, l)) || { key: pfCardKey(g, l), floor: pfFloorKey(g, l), pkg: linePkg(g, l) || '—', act: l.activity, items: [{ g, l }] };
@@ -9112,7 +9353,7 @@ const DPR = (function () {
     if (k && document.activeElement !== a) { const f = el.querySelector('[data-k="' + k + '"]'); if (f) f.focus(); }
   }
   function ecOpen(t, gid, ak) { S.pft = t === 'prog' ? 'prog' : 'lab'; S.ec = { t: S.pft, gid, ak, keep: false }; S.mpo = null; S.remo = null; ecPaint(); }
-  function ecShut() { S.ec = null; S.mpo = null; S.remo = null; ecPaint(); }
+  function ecShut() { S.ec = null; S.mpo = null; S.remo = null; S.nmUi = null; ecPaint(); }
   function ecNext() { const E = S.ec, F = E && ecFind(E); if (!F) { ecShut(); return; } const i = F.a.tiles.indexOf(F.T), nx = F.a.tiles[i + 1]; if (nx) ecOpen(E.t, nx.g.wgroup_id, F.a.key); else ecShut(); }
   function ecPend() { S.ecP = !S.ecP; redraw(); }
   function ecOldTog() { S.ecOld = !S.ecOld; S.ec = null; S.ecP = false; paint(); }
@@ -9309,6 +9550,7 @@ const DPR = (function () {
   /* ----- Preview & Send · the day report (also the sent report, read-only) ----- */
   function pfWhy(g, l) {   // why a row needs attention, in words
     const w = []; if (finL(l) || heldL(g, l)) return w; const x = lineX(g, l);
+    if (nmL(g, l) && nmPendW(l.work_id)) w.push('Mandays Missing');
     if (tReasonMissing(g, l)) w.push('Today’s Hindrance Reason Missing');
     if (!staged(l)) { if (x.out === 'h' && !x.rc) w.push('Hindrance Reason Missing'); if (x.out === 'w' && !x.wip && !(num(x.qty) > 0)) w.push('Qty Missing'); }
     else { if ((l.stages || []).some(s => { const y = x.subs[s.id]; return subBase(s) < 99.9995 && !heldS(g, l, s) && y.out === 'h' && !y.rc; })) w.push('Hindrance Reason Missing'); const q = (l.stages || []).filter(s => { const y = x.subs[s.id], b = subBase(s); return b < 99.9995 && !heldS(g, l, s) && y.out === 'w' && !y.wip && num(y.pct) <= b + 0.0005; }); if (q.length) w.push(q.map(s => s.name).join(', ') + ' · % Missing'); }
@@ -9409,6 +9651,7 @@ const DPR = (function () {
     h += `<div class="an-sec"><h3>Deployment · Activity × Location</h3><span class="an-cnt">${fmt(tot)} Heads</span></div>`;
     h += dep.size ? `<div class="an-x"><table class="an-t" id="an_dep"><thead><tr><th>Activity</th>${areas.map(a => `<th>${esc(a)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${[...dep.values()].map(d => { const t = d.cells.reduce((n, c) => n + c.h, 0);
       return `<tr><td><b>${esc(d.act)}</b>${d.ne ? ' <span class="an-mut">NE</span>' : ''}</td>${areas.map(a => `<td>${d.cells.filter(c => c.area === a).map(chip).join('') || '<span class="an-mut">·</span>'}</td>`).join('')}<td class="n">${fmt(t)}</td></tr>`; }).join('')}<tr class="tot"><td>Total</td>${areas.map(a => `<td class="n">${fmt(aT(a))}</td>`).join('')}<td class="n">${fmt(tot)}</td></tr></tbody></table></div>` : `<div class="d2-empty"><b>No Labour Entered For ${dd}</b></div>`;
+    h += nmRev('lab');
     h += `<div class="an-sec"><h3>No Labour Today</h3><span class="an-cnt ${noLab.length ? 'red' : ''}">${noLab.length}</span></div>`;
     if (noLab.length) h += `<table class="an-t er-rw"><thead><tr><th>Activity</th><th>Location</th><th>Status ${dd}</th><th class="n">Progress</th><th class="n">Day</th></tr></thead><tbody>${noLab.map(r => `<tr><td class="wd" data-l="Activity"><b>${esc(r.act)}</b></td><td class="wd loc" data-l="Location">${esc(r.loc)} <span class="an-mut">${esc(erArea(r.g, r.l))}</span></td><td class="wd" data-l="Status">${erSt(r)}${r.oT === 'w' ? ' ' + anPill('nv', 'Heads Missing') : ''}</td><td class="n" data-l="Progress">${Math.round(r.p)}%</td><td class="n" data-l="Day">${r.day == null ? '—' : r.day}</td></tr>`).join('')}</tbody></table>`;
     const byC = new Map(), byL = new Map(); rows.forEach(r => { const n = sum(r.hd); if (!(n > 0)) return; const k = r.con || ''; if (!byC.has(k)) byC.set(k, { n: 0, t: {} }); const o = byC.get(k); o.n += n; Object.entries(r.hd).forEach(([t, v]) => { if (num(v) > 0) o.t[t] = num(o.t[t]) + num(v); });
@@ -9421,6 +9664,7 @@ const DPR = (function () {
     const pdS = esc(dsh(PD())), dd = esc(dsh(S.to)), P = R.filter(r => !r.starts), fixOn = S.prev && !S.locked;
     const gs = [...new Set(P.map(r => r.g))], hpT = gs.reduce((a, g) => a + num(erYd(g)), 0);
     let h = `<div class="an-kpis">${anK(P.filter(r => r.o !== '').length, 'Reported ' + pdS, '', 'Of ' + P.length)}${anK(P.filter(r => r.p - r.b > 0.0005).length, 'Lines Moved', 'grn')}${anK(R.filter(r => r.x.fin).length, 'Completed', 'grn')}${anK(P.filter(r => r.o === 'h').length, 'Hindrance', P.some(r => r.o === 'h') ? 'red' : '')}${anK(fmt(hpT), 'Heads ' + pdS)}${anK(R.filter(r => r.starts).length, 'Starting ' + dd)}</div>`;
+    h += nmRev('prog');
     const G = new Map(); R.forEach(r => { if (!G.has(r.act)) G.set(r.act, []); G.get(r.act).push(r); });
     h += `<div class="an-sec"><h3>Progress By Activity</h3><span class="an-cnt">${G.size} Activit${G.size === 1 ? 'y' : 'ies'} · ${R.length} Location${R.length === 1 ? '' : 's'}</span></div>`;
     const m = (lab, v, c) => `<div class="an-m ${c || ''}"><small>${lab}</small><span>${v}</span></div>`;
@@ -9868,7 +10112,7 @@ const DPR = (function () {
     npAdd, npAddGo, npDel, npStep, npCon, npLocDel, npLocPick, npLocFilter, npLocTick,
     catTick, catTickMany, catOpen, catView, catShowAll, catAllOpen, catClear, catGo, catFloor, catTower, catPkg, catBack, gridOpen,
     startOpen, startSearch, startLoc, startBack, startTog, startTick, startTickMany, startGo,
-    ecOpen, ecShut, ecNext, ecPend, ecOldTog, erTab, pfFloor, pfUnit, pfSub, pfGrp, pfCrew, pfGo, pfCal, pfCalMove, pfFind, pfMenu, pfAdd, pfAddQ, pfTab, labW, labSame, labOut, labReason, labUnitTog, labSubTog, labHead, labTrade, labRest, labFold, pfOpen, pfMore, pfRib, pfRibAt, hcOpen, hcSet, hcTog, hcGo, scMode, scTick, scGo, scSplit, scWork, hovNew, hovBack, hovSet, hovAll, hovTick, hovGo, hovReturn, hovRetTick, hovRetGo, catConfirm, seqQ, seqScope, seqExp, seqRow, seqBar, seqIn, seqDiscard, seqSave,   // v5.4 · phone flow
+    ecOpen, ecShut, ecNext, ecPend, ecOldTog, nmUi, nmLq, nmPick, nmWf, nmW, nmWb, nmUse, nmKeep, nmSet, nmH, nmDel, nmAdd, nmM, nmX, nmNo, nmHi, nmRc, erTab, pfFloor, pfUnit, pfSub, pfGrp, pfCrew, pfGo, pfCal, pfCalMove, pfFind, pfMenu, pfAdd, pfAddQ, pfTab, labW, labSame, labOut, labReason, labUnitTog, labSubTog, labHead, labTrade, labRest, labFold, pfOpen, pfMore, pfRib, pfRibAt, hcOpen, hcSet, hcTog, hcGo, scMode, scTick, scGo, scSplit, scWork, hovNew, hovBack, hovSet, hovAll, hovTick, hovGo, hovReturn, hovRetTick, hovRetGo, catConfirm, seqQ, seqScope, seqExp, seqRow, seqBar, seqIn, seqDiscard, seqSave,   // v5.4 · phone flow
     mpMenu, mpCal, mpCalMove, mpRet, mpQuick,   // v5.5 · manager phone flow
     anTab, anSort, anQ, anNr, anReload, anEng, anFlagT, anOpen, anJump, anAccept, anRet, anRetQ, anRetNote, anRetGo,   // v5.17 · manager Analysis · v5.18 review through it
     repOpen, preview, prevClose, submitGo, sheetClose, fsFind, fsGo, flatSet, retrieveAsk, retrieveGo, cdGo, cardsSet, cdFoldAll, cdFold, cdRowTog, rvCards, mCards, cdPkgTog, cdOvTog, holdOpen, holdEditOpen, holdSet, holdGo, resumeAsk, resumeGo, resumeAll, resumeAllGo, wTog, wGo, wF, wPdf,   // v5.3 · M49 Waiting / On Hold   // v166 · Cards · v166.2 cdRowTog · C4 cdOvTog

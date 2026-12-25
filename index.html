@@ -27566,13 +27566,15 @@ async function qcdFileChosen(inp){
   finally{ _qcd.busy=false; pbDone(); }
 }
 async function _qcdPdfText(pdf){
-  const lines=[]; let chars=0;
+  const lines=[], cells=[], rows=[]; let chars=0;
   for(let i=1;i<=Math.min(pdf.numPages,12);i++){
-    const page=await pdf.getPage(i); const tc=await page.getTextContent(); const rows={};
-    tc.items.forEach(it=>{ const t=(it.str||'').trim(); if(!t) return; chars+=t.length; const y=Math.round(it.transform[5]/3)*3; (rows[y]=rows[y]||[]).push({x:it.transform[4],t}); });
-    Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{ lines.push(rows[y].sort((a,b)=>a.x-b.x).map(r=>r.t).join(' ')); });
+    const page=await pdf.getPage(i); const tc=await page.getTextContent(); const its=[];
+    tc.items.forEach(it=>{ const t=(it.str||'').trim(); if(!t) return; chars+=t.length; its.push({x:it.transform[4],y:it.transform[5],t,p:i}); });
+    its.sort((a,b)=>b.y-a.y||a.x-b.x); let row=null;   // v219.3 · a row = cells within 2.5 pt of its first cell
+    its.forEach(c=>{ cells.push(c); if(!row||row.y-c.y>2.5){ row={y:c.y,c:[]}; rows.push(row); } row.c.push(c); });
   }
-  return {lines,chars};
+  rows.forEach(r=>lines.push(r.c.sort((a,b)=>a.x-b.x).map(c=>c.t).join(' ')));
+  return {lines,chars,cells};
 }
 async function _qcdRead(file){
   let parsed=null, route='none', model=null, usage=null, pages=1;
@@ -27581,7 +27583,13 @@ async function _qcdRead(file){
     await _scanLoadPdfJs();
     const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise; pages=pdf.numPages;
     const txt=await _qcdPdfText(pdf);
-    if(txt.chars>=200){ const r=_qcdParseText(txt.lines); if(r.lines.length){ parsed=r; route='pdf_text'; } }
+    if(txt.chars>=200){ const r=_qcdParseText(txt.lines,txt.cells); if(r.lines.length){ parsed=r; route='pdf_text'; } }
+    if(parsed&&parsed.incomplete&&mode!=='in_system_only'){   // v219.3 · lines do not add up to the document
+      try{ const r=await _scanCallModel(file); const m=_qcdFromModel(r.data||{}); const tot=x=>x.lines.reduce((a,l)=>a+(Number(l.amount)||0),0), ref=parsed.doc_total;
+        if(m.lines.length&&Math.abs(tot(m)-ref)<Math.abs(tot(parsed)-ref)){ ['quote_ref','quote_date','doc_kind','payment_terms','delivery','validity','gst_total'].forEach(k=>{ if(m[k]==null) m[k]=parsed[k]; }); if(m.doc_total==null) m.doc_total=ref; if(m.grand_total==null) m.grand_total=parsed.grand_total;
+          parsed=m; route='model'; model=r.model||null; usage=r.usage||null; }
+      }catch(e){ console.warn('quote re-read',e); }
+    }
   }
   if(!parsed){
     if(_scanIsHeic(file)) throw new Error('HEIC photos cannot be read. Save the photo as JPG or PDF.');
@@ -27602,7 +27610,7 @@ function _qcdParseLine(l){
   if(nums.length<3) return null;
   const GST=[5,12,18,28]; let best=null;
   for(let c=nums.length-1;c>=2&&!best;c--){ const amt=nums[c].n; if(amt<=0||nums[c].pct) continue;
-    for(let a=0;a<c-1&&!best;a++){ const q=nums[a].n; if(q<=0||nums[a].pct) continue;
+    for(let a=c-2;a>=0&&!best;a--){ const q=nums[a].n; if(q<=0||nums[a].pct) continue;   // v219.3 · rightmost qty first
       for(let b=a+1;b<c&&!best;b++){ const r=nums[b].n; if(r<=0||nums[b].pct) continue;
         const mids=nums.filter(x=>x.i>nums[b].i&&x.i<nums[c].i&&x.n>0&&x.n<100).map(x=>x.n);
         const ds=[0].concat(mids), tol=Math.max(0.05,amt*0.002);
@@ -27612,7 +27620,7 @@ function _qcdParseLine(l){
           if(g!=null){ best={a,b,c,d,g,basic:Math.round(base*100)/100}; break; } } } } }
   if(!best) return null;
   const qT=nums[best.a], rT=nums[best.b], cT=nums[best.c];
-  const desc=toks.slice(start,qT.i).filter(t=>!/^\d{6,8}$/.test(t)).join(' ').trim();
+  const desc=toks.slice(start,qT.i).filter(t=>!/^\d{6,8}$/.test(t)&&!/^\d{1,2}[-\/.](?:[A-Za-z]{3,9}|\d{1,2})[-\/.]\d{2,4}$/.test(t)).join(' ').trim();
   if(desc.length<3||!/[A-Za-z]{2}/.test(desc)) return null;
   const uomTok=toks[qT.i+1]||''; const uom=/^[A-Za-z.]{1,6}$/.test(uomTok)?uomTok.replace(/\.$/,''):'';
   let gst=best.g; if(gst==null){ const gt=nums.find(x=>x.i>rT.i&&x.i<cT.i&&x.pct&&x.n!==best.d&&[0,5,12,18,28].includes(x.n)); gst=gt?gt.n:18; }
@@ -27620,8 +27628,10 @@ function _qcdParseLine(l){
   const net=printed?printed.n:Math.round(best.basic/qT.n*10000)/10000;
   return {desc,qty:qT.n,uom,list:rT.n,disc:best.d||0,net,gst,amount:best.basic};
 }
-function _qcdParseText(lines){
+function _qcdParseText(lines,cells){
   lines=(lines||[]).map(l=>String(l||'').trim()).filter(Boolean);
+  const below=(re)=>{ const lab=(cells||[]).find(c=>re.test(c.t)); if(!lab) return null;   // v219.3 · value printed under its label
+    const v=(cells||[]).filter(c=>c.p===lab.p&&c.y<lab.y&&lab.y-c.y<=14&&Math.abs(c.x-lab.x)<=6).sort((a,b)=>b.y-a.y)[0]; return v?v.t:null; };
   const all=lines.join('\n'), up=all.toUpperCase();
   const org=(typeof COMPANY!=='undefined'&&COMPANY.gstin)?_scanNormGst(COMPANY.gstin):'';
   const gst=[...new Set((up.match(_GSTIN_RE)||[]))].filter(g=>g!==org);
@@ -27638,7 +27648,16 @@ function _qcdParseText(lines){
   out.payment_terms=term(/payment\s*terms?\s*[:\-]\s*(.*)$/i); out.delivery=term(/delivery\s*[:\-]\s*(.*)$/i); out.validity=term(/validity\s*[:\-]\s*(.*)$/i);
   lines.forEach(l=>{ if(/^(sub\s*)?total\b|^grand\s*total|^cgst|^sgst|^igst|^round/i.test(l)) return; const r=_qcdParseLine(l); if(r){ r.sno=out.lines.length+1; out.lines.push(r); } });
   const tm=find(/total\s*amount\s*[:\-]?\s*(?:₹|rs\.?|inr)?\s*([\d,]+\.\d{2})/i)||find(/taxable\s*(?:value|amount)\s*[:\-]?\s*([\d,]+\.\d{2})/i); if(tm) out.doc_total=_scanNum(tm[1]);
-  const gm=find(/(?:total\s*value|grand\s*total|net\s*payable)\s*[:\-]?\s*(?:₹|rs\.?|inr)?\s*([\d,]+\.\d{2})/i); if(gm) out.grand_total=_scanNum(gm[1]);
+  const gm=find(/(?:total\s*value|grand\s*total|net\s*payable)\s*[:\-]?\s*(?:₹|rs\.?|inr)?\s*([\d,]+\.\d{2})/i)||find(/^total\s+(?:\S{1,3}\s+)?([\d,]+\.\d{2})$/i); if(gm) out.grand_total=_scanNum(gm[1]);
+  // v219.3 · headers printed label-above-value, taxes, and a basic total to check the lines against
+  if(!out.quote_ref){ const v=below(/^(?:voucher|quotation|quote|proforma|estimate|invoice|ref(?:erence)?)\s*(?:no|number)\.?$/i); if(v&&/^[A-Z0-9][A-Z0-9\/\-._]{0,40}$/i.test(v)) out.quote_ref=v; }
+  if(!out.quote_date){ const v=below(/^dated?$/i); if(v&&/^\d{1,2}[-\/. ](?:[A-Za-z]{3,9}|\d{1,2})[-\/. ]\d{2,4}$/.test(v)) out.quote_date=_scanDate(v.replace(/([A-Za-z]{3})[A-Za-z]*/,'$1').replace(/ /g,'-')); }
+  if(!out.payment_terms){ const v=below(/^(?:mode\s*\/\s*)?terms\s*of\s*payment$/i); if(v&&!/:/.test(v)&&v.length<=60) out.payment_terms=v; }
+  let tax=0, nTax=0; lines.forEach(l=>{ const m=l.match(/^(?:cgst|sgst|igst|utgst)\b.*?([\d,]+\.\d{2})$/i); if(m){ tax+=_scanNum(m[1])||0; nTax++; } });
+  if(nTax) out.gst_total=Math.round(tax*100)/100;
+  const sum=Math.round(out.lines.reduce((a,l)=>a+(Number(l.amount)||0),0)*100)/100;
+  if(out.doc_total==null&&out.grand_total!=null&&nTax){ const basic=out.grand_total-tax; out.doc_total=Math.abs(basic-sum)<=1?sum:Math.round(basic); }
+  out.incomplete=(out.doc_total!=null&&Math.abs(sum-out.doc_total)>Math.max(1,out.doc_total*0.005));
   return out;
 }
 function _qcdFromModel(d){
